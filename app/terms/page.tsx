@@ -1,0 +1,2 @@
+export const metadata={title:"服务条款"};
+export default function Page(){return <main className="page-surface"><div className="container page-intro"><h1>服务条款（上线前草案）</h1></div><article className="container legal panel"><p>本页面是开发阶段条款草案，不构成正式上线的完整法律文本。运营主体、资质、服务范围、付款方式、退款政策及争议解决地应由实际运营方在合法经营前审核并公布。</p><h2>服务说明</h2><p>会员购买的是运营方明确提供的订阅权益，实际线路的带宽、协议、地区与服务质量应另行公布。尚未配置合法节点时，不应销售不可交付的网络服务。</p><h2>订单与试用</h2><p>V1.0 仅支持创建待核验订单；支付网关未接入，不会自动扣款。免费试用默认关闭。退款及用户权益按经营所在地适用法律执行。</p><h2>禁止滥用</h2><p>禁止利用服务开展违法入侵、诈骗、垃圾信息传播或其他违法活动。实际服务运营需遵循所在地区网络经营许可与个人信息保护规则。</p></article></main>;}
