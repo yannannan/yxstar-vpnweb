@@ -1,4 +1,4 @@
-import mysql, { type PoolConnection } from "mysql2/promise";
+import mysql, { type PoolConnection, type ExecuteValues } from "mysql2/promise";
 
 let pool: ReturnType<typeof mysql.createPool> | undefined;
 function client() {
@@ -23,11 +23,11 @@ function client() {
 }
 export type DbConnection = PoolConnection;
 export async function rows<T>(sql: string, args: unknown[] = [], connection?: PoolConnection): Promise<T[]> {
-  const [data] = await (connection || client()).execute(sql, args);
+  const [data] = await (connection || client()).execute(sql, args as ExecuteValues);
   return data as T[];
 }
 export async function execute(sql: string, args: unknown[] = [], connection?: PoolConnection) {
-  const [data] = await (connection || client()).execute(sql, args);
+  const [data] = await (connection || client()).execute(sql, args as ExecuteValues);
   return data;
 }
 export async function transaction<T>(work: (c: PoolConnection) => Promise<T>): Promise<T> {
