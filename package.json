@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": {"node": ">=22.13.0"},
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "dev": "vinext dev",
     "build": "vinext build",
@@ -28,6 +30,8 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "typescript": "5.9.3",
-    "eslint": "9.39.4"
+    "eslint": "9.39.4",
+    "@vitejs/plugin-rsc": "0.5.26",
+    "@vitejs/plugin-react": "6.0.2"
   }
 }
