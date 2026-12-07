@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.vinext/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+*.pid
+.DS_Store
+coverage/
