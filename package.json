@@ -11,9 +11,9 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "db:setup": "node scripts/setup-db.mjs",
-    "admin:create": "node scripts/create-admin.mjs",
-    "subscriptions:sync": "node scripts/sync-subscriptions.mjs"
+    "db:setup": "node --env-file=.env.local scripts/setup-db.mjs",
+    "admin:create": "node --env-file=.env.local scripts/create-admin.mjs",
+    "subscriptions:sync": "node --experimental-strip-types --env-file=.env.local scripts/sync-subscriptions.mjs"
   },
   "dependencies": {
     "next": "16.2.6",
