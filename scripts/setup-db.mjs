@@ -10,5 +10,5 @@ const connection=await mysql.createConnection({
 });
 try{
   await connection.query(readFileSync(new URL("../sql/001_init.sql",import.meta.url),"utf8"));
-  console.log("数据库结构初始化完成；演示套餐已按幂等方式写入。");
+  console.log("数据库结构初始化完成；演示套餐、限流表及默认关闭的试用计划已写入。");
 }finally{await connection.end();}
