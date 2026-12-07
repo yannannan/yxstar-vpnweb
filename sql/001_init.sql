@@ -128,3 +128,13 @@ VALUES
 ('starter','轻享月付',1900,31,107374182400,2,0,1,'每31天 100 GiB · 演示价格',10),
 ('plus','畅享月付',3900,31,322122547200,4,1,1,'每31天 300 GiB · 支持流量继承',20),
 ('year','年度优选',29900,372,2147483648000,6,1,1,'372天 2000 GiB · 支持流量继承',30);
+
+-- Rate limit repeated login attempts for a given identity + trusted edge IP.
+CREATE TABLE IF NOT EXISTS vpn_login_attempts (
+  subject_hash CHAR(64) NOT NULL PRIMARY KEY,
+  attempt_count INT UNSIGNED NOT NULL,
+  reset_at DATETIME(3) NOT NULL,
+  INDEX idx_login_attempt_expiry(reset_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+INSERT IGNORE INTO vpn_plans(slug,name,price_cents,duration_days,traffic_bytes,device_limit,can_carry,is_trial,active,description,sort_order)
+VALUES('trial','一次试用',0,1,1073741824,1,0,1,0,'试用默认关闭，需审核后由运营方启用',0);
