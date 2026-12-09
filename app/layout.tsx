@@ -10,7 +10,7 @@ export default function RootLayout({children}:{children:React.ReactNode}){
   return <html lang="zh-CN"><body><div className="site-shell">
     <header className="site-header"><div className="container nav-inner">
       <Link href="/" className="brand"><span className="brand-icon">✦</span><span>宇星<span className="brand-accent">VPN</span><small>YXSTAR CONNECT</small></span></Link>
-      <nav className="nav-links" aria-label="主导航"><Link href="/plans">订阅套餐</Link><Link href="/free">免费体验</Link><Link href="/docs">使用教程</Link><Link href="/invite">邀请返佣</Link><Link href="/dashboard">会员中心</Link></nav>
+      <nav className="nav-links" aria-label="主导航"><Link href="/plans">订阅套餐</Link><Link href="/free">免费体验</Link><Link href="/docs">使用教程</Link><Link href="/invite">邀请返佣</Link><Link href="/points">共享积分充值</Link><Link href="/dashboard">会员中心</Link></nav>
       <Link className="nav-cta" href="/login">登录 / 注册 <span aria-hidden>↗</span></Link>
     </div></header>
     {children}

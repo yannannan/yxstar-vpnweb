@@ -6,7 +6,7 @@ export async function POST(req:Request){
   try{
     sameOrigin(req);
     const res=NextResponse.json({ok:true});
-    await dropSession(res);
+    await dropSession(res,req);
     return res;
   }catch(e){return respondError(e);}
 }

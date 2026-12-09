@@ -13,7 +13,7 @@ export async function POST(req:Request){
     if(!Number.isSafeInteger(userId)||userId<=0||!Number.isSafeInteger(delta)||delta<=0||delta>1e12||
        !/^[a-zA-Z0-9._:-]{8,120}$/.test(event)||!Number.isSafeInteger(node)||node<=0)throw new ApiError(400,"usage event invalid");
     const result=await transaction(async c=>{
-      const user=await rows<{id:number}>("SELECT id FROM vpn_users WHERE id=? FOR UPDATE",[userId],c);
+      const user=await rows<{id:number}>("SELECT id FROM users WHERE id=? FOR UPDATE",[userId],c);
       if(!user[0])throw new ApiError(404,"user not found");
       const existing=await rows<{event_id:string}>("SELECT event_id FROM vpn_usage_events WHERE event_id=?",[event],c);
       if(existing[0])return {duplicate:true};

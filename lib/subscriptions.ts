@@ -2,7 +2,7 @@ import { type DbConnection, rows, execute, utc, plusDays, sqlDate } from "./db";
 import { nextCarryBytes } from "./rules";
 type Ent = { id:number; status:string; duration_days:number; base_bytes:number; inherited_bytes:number; used_bytes:number; can_carry:number; starts_at:string|null; expires_at:string|null };
 export async function syncUser(c: DbConnection, userId: number, now = new Date()): Promise<void> {
-  // Caller must first lock vpn_users row to serialize all changes per user.
+  // Caller must first lock users row to serialize all changes per user.
   const list = await rows<Ent>("SELECT * FROM vpn_subscriptions WHERE user_id=? AND status IN ('active','queued') ORDER BY id FOR UPDATE", [userId], c);
   let active = list.find(x=>x.status==="active");
   let previous: Ent | undefined;
