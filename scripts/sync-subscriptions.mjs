@@ -11,7 +11,7 @@ try{
     const c=await pool.getConnection();
     try{
       await c.beginTransaction();
-      await c.execute("SELECT id FROM vpn_users WHERE id=? FOR UPDATE",[record.user_id]);
+      await c.execute("SELECT id FROM users WHERE id=? FOR UPDATE",[record.user_id]);
       const [list]=await c.execute("SELECT * FROM vpn_subscriptions WHERE user_id=? AND status IN ('active','queued') ORDER BY id FOR UPDATE",[record.user_id]);
       const active=list.find(x=>x.status==="active");
       let previous=null;

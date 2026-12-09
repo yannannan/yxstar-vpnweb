@@ -1,14 +1,14 @@
 import mysql from "mysql2/promise";
-import { readFileSync } from "node:fs";
+import {readFileSync} from "node:fs";
 const {MYSQL_HOST,MYSQL_USER,MYSQL_PASSWORD,MYSQL_DATABASE}=process.env;
-if(!MYSQL_HOST||!MYSQL_USER||!MYSQL_PASSWORD||!MYSQL_DATABASE)throw new Error("请先创建 .env.local 并设置 MYSQL_* 变量");
-if(MYSQL_DATABASE==="yxshop")throw new Error("禁止误用现有 yxshop 生产数据库。请使用独立数据库 yxstar_vpn。");
-const connection=await mysql.createConnection({
-  host:MYSQL_HOST,port:Number(process.env.MYSQL_PORT||3306),
-  user:MYSQL_USER,password:MYSQL_PASSWORD,database:MYSQL_DATABASE,
-  multipleStatements:true,timezone:"Z",charset:"utf8mb4"
-});
-try{
-  await connection.query(readFileSync(new URL("../sql/001_init.sql",import.meta.url),"utf8"));
-  console.log("数据库结构初始化完成；演示套餐、限流表及默认关闭的试用计划已写入。");
-}finally{await connection.end();}
+if(!MYSQL_HOST||!MYSQL_USER||!MYSQL_PASSWORD||!MYSQL_DATABASE)throw Error("请配置商城现有数据库连接，不要创建新的独立用户库");
+const c=await mysql.createConnection({host:MYSQL_HOST,user:MYSQL_USER,password:MYSQL_PASSWORD,database:MYSQL_DATABASE,port:Number(process.env.MYSQL_PORT||3306),multipleStatements:true});
+try {
+ const [legacy]=await c.execute("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='vpn_users'");
+ if(legacy.length)throw Error("目标库存在旧版 vpn_users；必须先显式映射旧账号，不能直接套用共享用户 ID。请阅读 docs/YXSHOP_INTEGRATION.md");
+ await c.execute("SELECT id,phone,email,status,permission_type FROM users LIMIT 0");
+ await c.execute("SELECT user_id,balance FROM points_wallets LIMIT 0");
+ await c.execute("SELECT operation_id,user_id,kind,delta,balance_after,product_id,order_id FROM points_ledger LIMIT 0");
+ await c.query(readFileSync(new URL('../sql/002_yxshop_integration.sql',import.meta.url),'utf8'));
+ console.log("共享账户、充值渠道、积分菜单与VPN表初始化完成；未重置已有用户或余额。");
+} finally {await c.end();}

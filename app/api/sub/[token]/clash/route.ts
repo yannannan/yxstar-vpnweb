@@ -8,7 +8,7 @@ export async function GET(_req:Request,{params}:{params:Promise<{token:string}>}
   const {token}=await params;
   if(!/^[A-Za-z0-9_-]{35,80}$/.test(token))return new NextResponse("Invalid subscription token",{status:401});
   try{
-    const owner=await rows<{id:number}>("SELECT u.id FROM vpn_subscription_tokens t JOIN vpn_users u ON u.id=t.user_id WHERE t.token_hash=? AND t.revoked_at IS NULL AND u.status='active'",[tokenHash(token)]);
+    const owner=await rows<{id:number}>("SELECT u.id FROM vpn_subscription_tokens t JOIN users u ON u.id=t.user_id WHERE t.token_hash=? AND t.revoked_at IS NULL AND u.status='active'",[tokenHash(token)]);
     if(!owner[0])return new NextResponse("Subscription not found",{status:404});
     const current=await rows<{base_bytes:number;inherited_bytes:number;used_bytes:number;expires_at:string}>("SELECT base_bytes,inherited_bytes,used_bytes,expires_at FROM vpn_subscriptions WHERE user_id=? AND status='active' AND expires_at>UTC_TIMESTAMP(3) AND used_bytes<base_bytes+inherited_bytes ORDER BY id LIMIT 1",[owner[0].id]);
     if(!current[0])return new NextResponse("No active entitlement",{status:403});

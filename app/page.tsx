@@ -24,7 +24,7 @@ export default function HomePage(){
         <article className="feature"><span className="feature-icon">↗</span><h3>邀请权益账本</h3><p>记录推荐关系与符合条件的佣金，完整提现结算在后续版本开放。</p></article>
       </div></section>
     <section className="section section-muted"><div className="container"><div className="section-heading"><span className="section-kicker">HOW IT WORKS</span><h2>三个步骤，开始管理你的订阅</h2></div>
-      <div className="steps-grid"><article><span className="step-num">01</span><h3>创建账户</h3><p>用邮箱注册，进入专属会员中心。</p></article><article><span className="step-num">02</span><h3>选择套餐</h3><p>提交订单，等待已核验的购买权益生效。</p></article><article><span className="step-num">03</span><h3>配置客户端</h3><p>当线路开通后，生成订阅地址并导入支持的客户端。</p></article></div>
+      <div className="steps-grid"><article><span className="step-num">01</span><h3>创建账户</h3><p>通过宇星商城账户登录，进入专属会员中心。</p></article><article><span className="step-num">02</span><h3>选择套餐</h3><p>提交订单，等待已核验的购买权益生效。</p></article><article><span className="step-num">03</span><h3>配置客户端</h3><p>当线路开通后，生成订阅地址并导入支持的客户端。</p></article></div>
     </div></section>
     <section className="section container cta-section"><div><span className="section-kicker">GET STARTED</span><h2>把订阅交给一个清晰的控制台。</h2><p>无需反复切换网站，管理套餐、流量与订单。</p></div><Link href="/register" className="btn btn-primary">立即创建账户 <span>→</span></Link></section>
   </main>;
