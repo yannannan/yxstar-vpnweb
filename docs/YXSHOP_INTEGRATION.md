@@ -70,6 +70,8 @@ SSO_VPN_REDIRECT_URI=https://YOUR_VPN_DOMAIN/api/auth/sso/callback
 
 两个 client secret 必须相同且至少 32 字符；`SSO_VPN_REDIRECT_URI` 必须与 VPN `APP_ORIGIN` 加 `/api/auth/sso/callback` 完全一致。站点来源只填写协议和域名，不加路径。生产使用 HTTPS；密钥只保存在各服务器私有环境文件中。
 
+VPN 默认运行端口为 `3300`。本地开发时设置 `APP_ORIGIN=http://localhost:3300`，商城的本地 SSO 回调对应 `http://localhost:3300/api/auth/sso/callback`；生产对外仍使用实际 HTTPS 域名，Nginx 转发到 `127.0.0.1:3300`。
+
 登录流程：VPN 生成 state 与 PKCE → 商城验证现有手机号会话 → 签发一次性授权码 → VPN 服务端交换身份并在共享库复核账号 → 建立 VPN 会话。商城已登录时可直接返回；未登录时先通过原商城登录，再返回 VPN。权限始终读取商城 `users.permission_type`，只有 `10002` 可以访问 VPN 管理后台。
 
 当前退出只注销本网站会话，不自动退出另一站。两站账户停用会阻止 VPN 后续鉴权。商城登录验证和短信服务仍由商城负责。本次将商城生产环境的短信发送失败改为返回503，不再自动回退固定演示验证码；开发环境原演示逻辑保留。正式部署请设置NODE_ENV=production并实测短信服务。

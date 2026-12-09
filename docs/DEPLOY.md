@@ -5,6 +5,7 @@
 1. 两站都连接现有商城数据库。执行 `sql/002_yxshop_integration.sql` 一份即可，商城仓库的 19 号 SQL 是相同副本。
 2. 配置两个独立 HTTPS 域名、相同 SSO 客户端密钥和精确回调地址。
 3. 分别安装依赖、测试、构建并重启商城与 VPN。VPN 使用 `bash start.sh`，Nginx 示例在 `deploy/nginx/`。
+   VPN 开发和生产运行端口统一为 `3300`，Nginx 上游为 `http://127.0.0.1:3300`；本地开发地址为 `http://localhost:3300`。
 4. 在商城后台“积分管理 → VPN积分管理”创建充值套餐和收款码；在 VPN 后台配置 VPN 套餐及授权节点。
 5. 保留每分钟执行 `npm run subscriptions:sync` 的权益队列同步任务。
 6. 生产 Node 通过可信反向代理访问，APP_ORIGIN 必须与实际 HTTPS 来源一致。订阅令牌和 SSO 回调完整 URL 不写入访问日志。

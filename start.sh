@@ -9,6 +9,6 @@ if [[ -f .yx-vpnweb.pid ]]; then
   if [[ -n "$OLD" ]] && kill -0 "$OLD" 2>/dev/null; then echo "现有服务 PID: $OLD"; exit 0; fi
   rm -f .yx-vpnweb.pid
 fi
-nohup node --env-file=.env.local node_modules/vinext/dist/cli.js start >yx-vpnweb.log 2>&1 &
+nohup node --env-file=.env.local node_modules/vinext/dist/cli.js start --port 3300 >yx-vpnweb.log 2>&1 &
 echo $! > .yx-vpnweb.pid
 echo "已发起启动。请检查 yx-vpnweb.log 和应用实际 HTTP 响应再确认成功。"

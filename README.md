@@ -20,6 +20,12 @@ VPN 有自己的 `/points` 充值与收银台；两站共用同一余额和流�
 
 验证：`npm run test`、`npm run typecheck`、`npm run build`。数据库初始化、真实域名和收款验收由部署环节完成。
 
+## 本地启动
+
+在项目目录运行 `npm run dev`，访问 `http://localhost:3300`。生产构建后使用 `npm start` 或 Linux 的 `bash start.sh`，监听端口同为 `3300`，Nginx 示例也已对应此端口。
+
+本地环境的 `APP_ORIGIN` 使用 `http://localhost:3300`；本地 SSO 联调时，商城回调地址相应配置为 `http://localhost:3300/api/auth/sso/callback`。生产环境仍填写实际 HTTPS 域名。
+
 ## 网站入口
 
 | 页面 | 路由 |
