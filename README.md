@@ -22,7 +22,9 @@ VPN 有自己的 `/points` 充值与收银台；两站共用同一余额和流�
 
 ## 本地启动
 
-在项目目录运行 `npm run dev`，访问 `http://localhost:3300`。生产构建后使用 `npm start` 或 Linux 的 `bash start.sh`，监听端口同为 `3300`，Nginx 示例也已对应此端口。
+在项目目录运行 `pnpm run dev`（或 `npm run dev`），访问 `http://localhost:3300`。生产构建后使用 `npm start` 或 Linux 的 `bash start.sh`，监听端口同为 `3300`，Nginx 示例也已对应此端口。
+
+首页使用系统字体，不依赖 Google Fonts 等外部字体服务。开发模式首次打开页面时会按需编译；如需查看生产运行效果，先执行 `pnpm run build`，再执行 `pnpm start`。
 
 本地环境的 `APP_ORIGIN` 使用 `http://localhost:3300`；本地 SSO 联调时，商城回调地址相应配置为 `http://localhost:3300/api/auth/sso/callback`。生产环境仍填写实际 HTTPS 域名。
 
@@ -46,4 +48,4 @@ VPN 有自己的 `/points` 充值与收银台；两站共用同一余额和流�
 
 正式经营前，需要完成线下/线上全链路验收、经营资质评估、支付签约、数据保护与用户权益条款。更多说明见 [产品范围](docs/PRODUCT_SCOPE.md) 和 [部署文档](docs/DEPLOY.md)。
 
-分支约定：固定在 dev 开发；验证后由助手提交、推送并合并到 main。交付后本地切换到 main，用户可以直接运行测试；下次开发前再切回 dev。聊天窗口迁移交接 Markdown **绝不上传 GitHub**。
+分支约定：固定在 dev 开发；验证后由助手提交、推送并合并到 main。交付后本地切换到 main，执行 `git pull --ff-only origin main` 拉取最新代码，用户可以直接运行测试；下次开发前再切回 dev。聊天窗口迁移交接 Markdown **绝不上传 GitHub**。
