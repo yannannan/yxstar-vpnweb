@@ -21,12 +21,12 @@ export default function HomePage() {
       </div>
       <DeviceNetwork />
     </div></section>
-    <ConnectionSteps />
     <section className="section section-muted channel-section" aria-labelledby="channels-title"><div className="container">
       <div className="section-heading"><span className="section-kicker">GLOBAL NETWORK</span><h2 id="channels-title">支持网络通道</h2><p>多国家网络通道，一个账号自由选择。</p></div>
       <ul className="country-grid">{countries.map(([code, name, english]) => <li className="country-card" key={code}><img src={`/flags/${code}.svg`} alt={`${name}国旗`} width="56" height="42" loading="lazy" /><div><h3>{name}</h3><span>{english}</span></div><span className="country-arrow" aria-hidden="true">↗</span></li>)}</ul>
       <p className="channel-note">可用通道与设备数量以所选套餐和客户端实际展示为准。</p>
     </div></section>
+    <ConnectionSteps />
     <section className="section container cta-section"><div><span className="section-kicker">ONE ACCOUNT. MORE POSSIBILITIES.</span><h2>一键扫码多终端使用<span className="cta-devices">（电脑、手机端）</span></h2><p>宇星脉通VPN，让连接随你而行。</p></div><Link href="/free" className="btn btn-primary">开始7天免费体验 <span aria-hidden="true">→</span></Link></section>
   </main>;
 }
