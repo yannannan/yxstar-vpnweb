@@ -38,6 +38,6 @@ export default function HomePage() {
       <ul className="country-grid">{countries.map(([code, name, english]) => <li className="country-card" key={code}><img src={`/flags/${code}.svg`} alt={`${name}国旗`} width="56" height="42" loading="lazy" /><div><h3>{name}</h3><span>{english}</span></div><span className="country-arrow" aria-hidden="true">↗</span></li>)}</ul>
       <p className="channel-note">可用通道与设备数量以所选套餐和客户端实际展示为准。</p>
     </div></section>
-    <section className="section container cta-section"><div><span className="section-kicker">ONE ACCOUNT. MORE POSSIBILITIES.</span><h2>从一台设备，到你的每一台设备。</h2><p>宇星脉通VPN，让连接随你而行。</p></div><Link href="/free" className="btn btn-primary">开始免费体验 <span aria-hidden="true">→</span></Link></section>
+    <section className="section container cta-section"><div><span className="section-kicker">ONE ACCOUNT. MORE POSSIBILITIES.</span><h2>一个账号，多个终端，扫码同步</h2><p>宇星脉通VPN，让连接随你而行。</p></div><Link href="/free" className="btn btn-primary">开始免费体验 <span aria-hidden="true">→</span></Link></section>
   </main>;
 }

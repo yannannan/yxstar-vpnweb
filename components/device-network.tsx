@@ -21,7 +21,16 @@ export function DeviceNetwork() {
     <div className="device-diagram">
       <div className="device-orbit orbit-outer" /><div className="device-orbit orbit-inner" />
       <svg className="device-connections" viewBox="0 0 520 420" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M260 195 105 80M260 195 415 80M260 195 80 300M260 195V350M260 195 440 300" stroke="currentColor" strokeWidth="1.5" strokeDasharray="5 7" /><circle cx="260" cy="195" r="91" stroke="currentColor" strokeOpacity=".2" /></svg>
-      <div className="account-hub"><span className="account-avatar"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="16" cy="11" r="5" /><path d="M6 28v-3a10 10 0 0 1 20 0v3" /></svg></span><strong>一个账号</strong><span>多终端 · 随心连接</span></div>
+      <div className="account-hub">
+        <span className="vpn-global-icon"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <circle cx="21" cy="20" r="16" /><ellipse cx="21" cy="20" rx="7" ry="16" />
+          <path d="M5 20h32M7.3 12h27.4M7.3 28h27.4" />
+          <circle cx="21" cy="4" r="2.2" fill="currentColor" stroke="none" /><circle cx="5" cy="20" r="2.2" fill="currentColor" stroke="none" /><circle cx="37" cy="20" r="2.2" fill="currentColor" stroke="none" />
+          <rect x="17" y="29" width="29" height="14" rx="5" fill="#173d6b" />
+          <text x="31.5" y="38.7" textAnchor="middle" fontSize="8" fontWeight="800" letterSpacing=".7" fill="currentColor" stroke="none">VPN</text>
+        </svg></span>
+        <strong>一个账号</strong><span>多终端 · 随心连接</span>
+      </div>
       {devices.map(device => <div className={`device-card device-${device.platform}`} key={device.platform}><div className="device-screen"><PlatformIcon platform={device.platform} /><strong>{device.name}</strong></div><span className="device-kind">{device.type}</span></div>)}
     </div>
     <figcaption><span className="device-caption-icon" aria-hidden="true">⇄</span><div><strong>电脑、手机，一个账号就够了</strong><span>桌面端与移动端，连接你的日常</span></div></figcaption>
