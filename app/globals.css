@@ -7,7 +7,7 @@
 @media(max-width:470px){.container{width:min(100% - 28px,1180px)}.feature-grid,.stat-grid{grid-template-columns:1fr}.foot-grid{grid-template-columns:1fr 1fr;gap:20px}.tier-grid{grid-template-columns:repeat(2,1fr)}.network-card{max-width:270px}.floating-tag{font-size:10px}.panel{padding:21px}.hero h1{font-size:39px}.hero-buttons .btn{width:100%}.copy-row{flex-direction:column;align-items:stretch}.form-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.orb{filter:none}}
 
-/* 宇星脉通VPN：导航、首页与多终端连接示意。资源均由本站提供。 */
+/* 畅游VPN：导航、首页与多终端连接示意。资源均由本站提供。 */
 .nav-actions{display:flex;align-items:center;gap:24px;white-space:nowrap}
 .nav-account{font-size:14px;font-weight:600;color:#40516d}
 .nav-account:hover{color:var(--blue)}

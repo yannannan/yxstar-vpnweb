@@ -2,7 +2,7 @@
 
 - `images/clash-verge.png`：Clash Verge Rev 项目客户端图标，未修改。
   来源：https://github.com/clash-verge-rev/clash-verge-rev/blob/dev/src-tauri/icons/icon.png
-  上游许可证：GPL-3.0，副本见 `images/clash-verge-LICENSE`。此图标用于介绍兼容客户端，项目品牌为宇星脉通VPN。
+  上游许可证：GPL-3.0，副本见 `images/clash-verge-LICENSE`。此图标用于介绍兼容客户端，项目品牌为畅游VPN。
 - `flags/*.svg`：lipis/flag-icons 的 4:3 国家旗帜，未修改。
   来源：https://github.com/lipis/flag-icons/tree/main/flags/4x3
   许可证：MIT，版权与完整许可见 `flags/LICENSE`。
@@ -24,4 +24,4 @@
   上游许可全文：`images/hiddify-LICENSE`（Hiddify Extended GNU GPL v3，含上游附加条款）。
   原项目：https://github.com/hiddify/hiddify-app
 - Hiddify 使用步骤依据：https://hiddify.com/app/How-to-use-Hiddify-app/
-- 网站品牌为宇星脉通VPN；Hiddify 与 Clash Verge 为独立客户端。
+- 网站品牌为畅游VPN；Hiddify 与 Clash Verge 为独立客户端。

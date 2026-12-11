@@ -12,7 +12,7 @@ export default function HomePage() {
   return <main className="home-page">
     <section className="hero"><div className="container hero-grid">
       <div className="hero-copy">
-        <div className="eyebrow">YXSTAR MAITONG VPN <span className="eyebrow-dot" /></div>
+        <div className="eyebrow">CHANGYOU VPN <span className="eyebrow-dot" /></div>
         <h1>稳定不限速，<br /><span className="gradient-text">多通道链接</span>{" "}自由切换</h1>
         <p className="hero-subtitle">跨网无国界，分享即可获得免费试用7天</p>
         <div className="hero-clients" aria-label="客户端使用教程">
@@ -30,6 +30,6 @@ export default function HomePage() {
       <p className="channel-note">可用通道与设备数量以所选套餐和客户端实际展示为准。</p>
     </div></section>
     <ConnectionSteps />
-    <section className="section container cta-section"><div><span className="section-kicker">ONE ACCOUNT. MORE POSSIBILITIES.</span><h2>一键扫码多终端使用<span className="cta-devices">（电脑、手机端）</span></h2><p>宇星脉通VPN，让连接随你而行。</p></div><Link href="/free" className="btn btn-primary">开始7天免费体验 <span aria-hidden="true">→</span></Link></section>
+    <section className="section container cta-section"><div><span className="section-kicker">ONE ACCOUNT. MORE POSSIBILITIES.</span><h2>一键扫码多终端使用<span className="cta-devices">（电脑、手机端）</span></h2><p>畅游VPN，让连接随你而行。</p></div><Link href="/free" className="btn btn-primary">开始7天免费体验 <span aria-hidden="true">→</span></Link></section>
   </main>;
 }

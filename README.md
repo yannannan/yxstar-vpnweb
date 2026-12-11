@@ -1,4 +1,4 @@
-# 宇星脉通VPN 订阅商业平台 · YXStar VPN Web
+# 畅游VPN 订阅商业平台 · Changyou VPN Web
 
 **V1.0 业务 MVP**，采用 [yxshop](https://github.com/yannannan/yxshop) 的 React 19 / Next.js 16 / Vinext / Vite / TypeScript / MySQL 8 / Nginx 技术体系，现已改造为连接现有商城数据库，复用用户、充值订单、收款码、积分钱包与流水。商业模式参考 [Devpn](https://devpn.github.io/) 公开的套餐、邀请和订阅体系。品牌、界面与代码均为独立设计，非 Devpn 官方项目。
 
