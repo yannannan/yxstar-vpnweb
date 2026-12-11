@@ -10,5 +10,6 @@ try {
  await c.execute("SELECT user_id,balance FROM points_wallets LIMIT 0");
  await c.execute("SELECT operation_id,user_id,kind,delta,balance_after,product_id,order_id FROM points_ledger LIMIT 0");
  await c.query(readFileSync(new URL('../sql/002_yxshop_integration.sql',import.meta.url),'utf8'));
+ await c.query(readFileSync(new URL('../sql/004_seven_day_trial.sql',import.meta.url),'utf8'));
  console.log("共享账户、充值渠道、积分菜单与VPN表初始化完成；未重置已有用户或余额。");
 } finally {await c.end();}

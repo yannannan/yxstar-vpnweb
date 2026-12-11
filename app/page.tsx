@@ -1,31 +1,43 @@
 import Link from "next/link";
-export default function HomePage(){
-  return <main>
+import { DeviceNetwork } from "@/components/device-network";
+
+const steps = [
+  { title: "下载VPN客户端", text: "选择适合自己设备的客户端。", href: "/docs#clients", icon: "↓" },
+  { title: "购买订阅套餐", text: "登录账号，选择所需订阅。", href: "/plans", icon: "◇" },
+  { title: "复制订阅地址", text: "在个人中心获取专属地址。", href: "/dashboard", icon: "⧉" },
+  { title: "一键导入VPN客户端", text: "将订阅地址导入客户端。", href: "/docs#subscribe", icon: "↗" },
+  { title: "完成", text: "选择网络通道，开启连接。", href: "/docs#connect", icon: "✓" },
+];
+const countries = [
+  ["jp", "日本", "Japan"], ["us", "美国", "United States"], ["ca", "加拿大", "Canada"],
+  ["kr", "韩国", "South Korea"], ["in", "印度", "India"], ["de", "德国", "Germany"],
+  ["sg", "新加坡", "Singapore"], ["nl", "荷兰", "Netherlands"], ["gb", "英国", "United Kingdom"],
+];
+
+export default function HomePage() {
+  return <main className="home-page">
     <section className="hero"><div className="container hero-grid">
-      <div className="hero-copy"><div className="eyebrow">GLOBAL CONNECTIVITY PLATFORM <span className="eyebrow-dot"/></div>
-        <h1>一个账户，<br/>连接<span className="gradient-text">更自由的网络。</span></h1>
-        <p>从订阅、流量到线路管理，一站式掌控连接体验。支持标准代理客户端订阅导入，面向 Windows、macOS、Linux 及移动设备逐步完善。</p>
-        <div className="hero-buttons"><Link className="btn btn-primary" href="/plans">查看订阅套餐 <span>↗</span></Link><Link className="btn btn-outline-light" href="/docs">了解如何使用 <span>→</span></Link></div>
-        <div className="hero-note"><span className="status-dot"/> 当前为业务系统 MVP，实际节点和付款方式以服务开通情况为准</div>
+      <div className="hero-copy">
+        <div className="eyebrow">YXSTAR MAITONG VPN <span className="eyebrow-dot" /></div>
+        <h1>稳定VPN加速，<br /><span className="gradient-text">多国家网络链接</span><br />通道不限速。</h1>
+        <p className="hero-subtitle">免费试用7天，一个账号，多个终端使用。</p>
+        <div className="hero-client"><img src="/images/clash-verge.png" alt="Clash Verge 猫图标" width="42" height="42" /><div><strong>Clash Verge</strong><span>订阅导入，轻松连接</span></div><span className="client-check" aria-hidden="true">✓</span></div>
+        <div className="hero-buttons"><Link className="btn btn-primary" href="/free">免费体验7天 <span aria-hidden="true">↗</span></Link><Link className="btn btn-outline-light" href="/plans">查看订阅套餐 <span aria-hidden="true">→</span></Link></div>
+        <div className="hero-platforms"><span>Windows</span><span>macOS</span><span>Linux</span><span>Android</span><span>iOS</span></div>
       </div>
-      <div className="hero-visual" aria-hidden="true"><div className="orb orb-one"/><div className="orb orb-two"/>
-        <div className="network-card"><div className="network-card-top"><span>YXSTAR NETWORK</span><span className="signal"><b/><b/><b/><b/></span></div>
-          <div className="globe">✦<span className="globe-ring ring-a"/><span className="globe-ring ring-b"/></div>
-          <div className="network-info"><div><small>CONNECTIVITY</small><strong>全球节点 · 自由切换</strong></div><span className="network-pill">按需选择</span></div>
-        </div>
-        <div className="floating-tag tag-a">◆ 多终端订阅</div><div className="floating-tag tag-b">◉ 流量可视化</div>
-      </div></div>
-    </section>
-    <section className="section container"><div className="section-heading"><span className="section-kicker">WHY YXSTAR</span><h2>让网络订阅，更清晰、更省心</h2><p>真正重要的是可管理的权益、明确的使用状态与稳定的服务交付。</p></div>
-      <div className="feature-grid">
-        <article className="feature"><span className="feature-icon">◎</span><h3>套餐透明管理</h3><p>按期限、流量额度与设备数量选择，订单与使用记录统一查询。</p></article>
-        <article className="feature"><span className="feature-icon">◇</span><h3>订阅一键导入</h3><p>可生成 Clash 格式订阅链接；需由运营方配置已授权可用的代理节点。</p></article>
-        <article className="feature"><span className="feature-icon">⇄</span><h3>续费排队生效</h3><p>有效套餐期间购买的新套餐进入队列，前一个周期结束后按顺序启用。</p></article>
-        <article className="feature"><span className="feature-icon">↗</span><h3>邀请权益账本</h3><p>记录推荐关系与符合条件的佣金，完整提现结算在后续版本开放。</p></article>
-      </div></section>
-    <section className="section section-muted"><div className="container"><div className="section-heading"><span className="section-kicker">HOW IT WORKS</span><h2>三个步骤，开始管理你的订阅</h2></div>
-      <div className="steps-grid"><article><span className="step-num">01</span><h3>创建账户</h3><p>通过宇星商城账户登录，进入专属会员中心。</p></article><article><span className="step-num">02</span><h3>选择套餐</h3><p>提交订单，等待已核验的购买权益生效。</p></article><article><span className="step-num">03</span><h3>配置客户端</h3><p>当线路开通后，生成订阅地址并导入支持的客户端。</p></article></div>
+      <DeviceNetwork />
     </div></section>
-    <section className="section container cta-section"><div><span className="section-kicker">GET STARTED</span><h2>把订阅交给一个清晰的控制台。</h2><p>无需反复切换网站，管理套餐、流量与订单。</p></div><Link href="/register" className="btn btn-primary">立即创建账户 <span>→</span></Link></section>
+    <section className="section container" aria-labelledby="steps-title">
+      <div className="section-heading"><span className="section-kicker">GET CONNECTED</span><h2 id="steps-title">无限畅链接步骤</h2><p>从下载到连接，五步轻松开启。</p></div>
+      <ol className="connection-steps">{steps.map((step, index) => <li key={step.title}>
+        <Link href={step.href} className="connection-step"><div className="step-top"><span className="step-icon" aria-hidden="true">{step.icon}</span><span className="step-index">0{index + 1}</span></div><h3>{step.title}</h3><p>{step.text}</p></Link>
+      </li>)}</ol>
+    </section>
+    <section className="section section-muted channel-section" aria-labelledby="channels-title"><div className="container">
+      <div className="section-heading"><span className="section-kicker">GLOBAL NETWORK</span><h2 id="channels-title">支持网络通道</h2><p>多国家网络通道，一个账号自由选择。</p></div>
+      <ul className="country-grid">{countries.map(([code, name, english]) => <li className="country-card" key={code}><img src={`/flags/${code}.svg`} alt={`${name}国旗`} width="56" height="42" loading="lazy" /><div><h3>{name}</h3><span>{english}</span></div><span className="country-arrow" aria-hidden="true">↗</span></li>)}</ul>
+      <p className="channel-note">可用通道与设备数量以所选套餐和客户端实际展示为准。</p>
+    </div></section>
+    <section className="section container cta-section"><div><span className="section-kicker">ONE ACCOUNT. MORE POSSIBILITIES.</span><h2>从一台设备，到你的每一台设备。</h2><p>宇星脉通VPN，让连接随你而行。</p></div><Link href="/free" className="btn btn-primary">开始免费体验 <span aria-hidden="true">→</span></Link></section>
   </main>;
 }

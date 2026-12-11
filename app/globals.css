@@ -6,3 +6,105 @@
 @media(max-width:760px){.site-header{height:auto}.nav-inner{padding:15px 0;flex-wrap:wrap;gap:12px}.brand{font-size:19px}.nav-links{order:3;width:100%;overflow-x:auto;padding:8px 0 3px;gap:19px}.nav-links a{white-space:nowrap}.nav-cta{margin-left:auto}.hero-grid{grid-template-columns:1fr;padding:65px 0;gap:10px}.hero-visual{min-height:370px}.network-card{max-width:300px;min-height:320px}.globe{width:180px;height:180px;margin:9px auto}.globe-ring{width:180px}.hero h1{font-size:44px}.hero-copy>p{font-size:14px}.hero-note{font-size:11px}.section{padding:65px 0}.feature-grid,.steps-grid,.plans-grid,.two-col,.docs-grid{grid-template-columns:1fr}.cta-section{align-items:flex-start;flex-direction:column}.auth-wrap{grid-template-columns:1fr;gap:0}.auth-art{min-height:0;padding:20px 10px 35px}.auth-art h1{font-size:32px}.auth-mark{display:none}.auth-form{max-width:none;padding:30px}.stat-grid{grid-template-columns:repeat(2,1fr)}.dashboard-head{flex-direction:column}.page-intro{padding:52px 0 20px}}
 @media(max-width:470px){.container{width:min(100% - 28px,1180px)}.feature-grid,.stat-grid{grid-template-columns:1fr}.foot-grid{grid-template-columns:1fr 1fr;gap:20px}.tier-grid{grid-template-columns:repeat(2,1fr)}.network-card{max-width:270px}.floating-tag{font-size:10px}.panel{padding:21px}.hero h1{font-size:39px}.hero-buttons .btn{width:100%}.copy-row{flex-direction:column;align-items:stretch}.form-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}.orb{filter:none}}
+
+/* 宇星脉通VPN：导航、首页与多终端连接示意。资源均由本站提供。 */
+.nav-actions{display:flex;align-items:center;gap:24px;white-space:nowrap}
+.nav-account{font-size:14px;font-weight:600;color:#40516d}
+.nav-account:hover{color:var(--blue)}
+.home-page .hero-grid{grid-template-columns:1.05fr 1fr;gap:50px;min-height:650px;padding:64px 0 70px}
+.home-page .hero h1{font-size:clamp(40px,4.2vw,58px);line-height:1.28;letter-spacing:-.04em;margin:24px 0 20px}
+.home-page .hero-subtitle{font-size:18px;line-height:1.8;color:#d2e5ff;max-width:none}
+.hero-client{display:flex;align-items:center;gap:12px;width:fit-content;margin-top:26px;padding:10px 16px 10px 10px;border:1px solid #ffffff24;background:#ffffff08;border-radius:15px}
+.hero-client img{border-radius:50%;display:block}
+.hero-client strong,.hero-client div>span{display:block}
+.hero-client strong{font-size:14px;letter-spacing:.02em}
+.hero-client div>span{font-size:11px;color:#a8bfdc;margin-top:1px}
+.client-check{margin-left:20px;color:#68e8cd;border:1px solid #68e8cd55;border-radius:50%;width:22px;height:22px;text-align:center;font-size:12px}
+.home-page .hero-buttons{margin-top:26px}
+.hero-platforms{display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:26px;color:#9db6d5;font-size:11px;letter-spacing:.02em}
+.hero-platforms span+span{position:relative}
+.hero-platforms span+span:before{content:"";position:absolute;left:-9px;top:6px;width:2px;height:2px;border-radius:50%;background:#6c8aaf}
+.device-network{width:100%;margin:0;min-width:0;position:relative}
+.device-network-label{text-align:center;color:#92c9ec;letter-spacing:.15em;font-size:10px;font-weight:700}
+.device-network-label .status-dot{width:6px;height:6px;box-shadow:none}
+.device-diagram{position:relative;height:420px;margin:20px 0 10px}
+.device-orbit{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #84bce51c;pointer-events:none}
+.orbit-outer{width:92%;height:92%;background:radial-gradient(ellipse,#1b73b42b,transparent 65%)}
+.orbit-inner{width:62%;height:64%;border-style:dashed}
+.device-connections{position:absolute;width:100%;height:100%;color:#6cdbc9;opacity:.55}
+.account-hub{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:146px;height:146px;border-radius:50%;background:radial-gradient(circle at 30% 20%,#306293,#173d6b 65%);border:1px solid #89d6f18c;box-shadow:0 0 0 10px #68bdff08,0 0 45px #39d6d91a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.account-avatar{color:#82eee0;width:34px;height:34px;display:block}
+.account-hub strong{font-size:19px;letter-spacing:.03em}
+.account-hub>span:last-child{font-size:10px;color:#a4c9e6}
+.device-card{position:absolute;z-index:1;text-align:center}
+.device-screen{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:94px;border:1px solid #82b5e357;background:linear-gradient(145deg,#294f7d,#153658);box-shadow:0 15px 24px #03132930;border-radius:12px}
+.device-screen svg{width:30px;height:30px;color:#8ecaff}
+.device-screen strong{font-size:12px;letter-spacing:.03em;color:#e1f2ff}
+.device-kind{display:block;margin-top:12px;font-size:10px;color:#a2bfdf}
+.device-windows,.device-mac,.device-linux{width:136px}
+.device-windows .device-screen:after,.device-mac .device-screen:after,.device-linux .device-screen:after{content:"";position:absolute;left:-8px;right:-8px;bottom:-5px;height:5px;border-radius:1px 1px 8px 8px;background:#678bb0}
+.device-windows{left:4%;top:5%}
+.device-mac{right:4%;top:5%}
+.device-mac .device-screen svg,.device-ios .device-screen svg{color:#e3eefa}
+.device-linux{left:0;bottom:5%}
+.device-linux .device-screen svg{color:#f9d596}
+.device-android,.device-ios{width:83px}
+.device-android .device-screen,.device-ios .device-screen{min-height:120px;border-radius:15px;border:3px solid #6f92b1;gap:10px}
+.device-android .device-screen:before,.device-ios .device-screen:before{content:"";position:absolute;top:5px;width:22px;height:3px;background:#6f92b1;border-radius:4px}
+.device-android{left:48%;bottom:0;transform:translateX(-50%)}
+.device-android .device-screen svg{width:27px;height:27px;color:#88dfb5}
+.device-ios{right:3%;bottom:5%}
+.device-network figcaption{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:26px}
+.device-caption-icon{display:grid;place-items:center;width:40px;height:40px;background:#71dccc12;border:1px solid #71dccc33;border-radius:12px;color:#8aeee1;font-size:23px}
+.device-network figcaption strong,.device-network figcaption div>span{display:block}
+.device-network figcaption strong{font-size:13px;color:#dfedfc;font-weight:600}
+.device-network figcaption div>span{font-size:10px;color:#95b2d0;margin-top:3px}
+.connection-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.connection-steps li{position:relative;min-width:0}
+.connection-steps li:not(:last-child):after{content:"→";position:absolute;right:-15px;top:43%;color:#91aac7;font-size:16px;z-index:1}
+.connection-step{display:block;height:100%;padding:23px 20px 26px;background:#fff;border:1px solid #dfe9f5;border-radius:18px;transition:border-color .16s,box-shadow .16s}
+.connection-step:hover{border-color:#7ca9f2;box-shadow:0 12px 30px #255caa0c}
+.step-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.step-icon{display:grid;place-items:center;width:42px;height:42px;background:#edf5ff;color:#2b74e5;border-radius:12px;font-size:24px}
+.step-index{color:#acbfd6;font-weight:600;font-size:12px}
+.connection-steps li:last-child .step-icon{background:#e4f8f0;color:#199b7b}
+.connection-step h3{font-size:15px;line-height:1.5;margin:0 0 10px;letter-spacing:-.02em}
+.connection-step p{font-size:12px;line-height:1.9;margin:0}
+.country-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.country-card{display:flex;align-items:center;gap:18px;padding:23px 26px;background:#ffffffcf;border:1px solid #dce7f4;border-radius:16px}
+.country-card img{display:block;width:56px;height:42px;object-fit:cover;border-radius:5px;box-shadow:0 2px 8px #23487812}
+.country-card h3{font-size:17px;margin:0 0 3px;font-weight:700}
+.country-card div>span{font-size:11px;color:#8395ad}
+.country-arrow{margin-left:auto;font-size:18px;color:#91a6bf}
+.channel-note{text-align:center;margin:27px 0 0;font-size:12px;color:#7b90aa}
+.trial-details{display:flex;justify-content:center;gap:32px;margin:25px 0}
+.trial-details strong,.trial-details span{display:block}
+.trial-details strong{font-size:27px;color:var(--blue)}
+.trial-details span{font-size:12px;color:var(--muted)}
+.trial-panel .button-row{justify-content:center}
+.trial-panel .notice{text-align:left}
+@media(max-width:1050px){
+  .brand{font-size:20px}.nav-inner{gap:15px}.nav-actions{gap:16px}.nav-account{font-size:12px}
+  .home-page .hero-grid{gap:24px}.home-page .hero h1{font-size:44px}.home-page .hero-subtitle{font-size:16px}
+  .device-windows,.device-mac,.device-linux{width:115px}.device-android,.device-ios{width:73px}
+  .account-hub{width:128px;height:128px}.device-diagram{height:390px}
+  .connection-steps{gap:14px}.connection-step{padding:20px 14px}.connection-step h3{font-size:14px}
+  .connection-steps li:not(:last-child):after{right:-12px}.country-card{padding:21px;gap:14px}
+}
+@media(max-width:800px){
+  .site-header{height:auto}.nav-inner{flex-wrap:wrap;padding:16px 0;gap:15px}.nav-links{order:3;justify-content:center;width:100%;gap:32px;padding:10px 0 0;font-size:13px}.nav-actions{margin-left:auto}
+  .home-page .hero-grid{grid-template-columns:1fr;padding:52px 0;gap:45px}.home-page .hero-copy{max-width:600px;width:100%;margin:auto}.home-page .hero h1{font-size:clamp(39px,7vw,54px)}
+  .device-network{max-width:520px;margin:auto}.device-diagram{height:400px}.device-windows,.device-mac,.device-linux{width:136px}.device-android,.device-ios{width:83px}
+  .connection-steps{grid-template-columns:1fr;gap:18px}.connection-step{display:grid;grid-template-columns:74px 1fr;column-gap:16px;padding:20px 24px}.step-top{grid-row:span 2;margin:0;justify-content:flex-start;gap:10px}.connection-step h3{font-size:16px;margin:0 0 3px}.connection-steps li:not(:last-child):after{content:"↓";top:auto;bottom:-21px;left:50%;right:auto;font-size:18px}.connection-step p{font-size:13px}
+  .country-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:470px){
+  .brand{font-size:17px;gap:8px}.brand-icon{width:31px;height:34px;font-size:21px}.brand small{font-size:7px;letter-spacing:.12em}.nav-inner{gap:10px}.nav-actions{gap:11px}.nav-account{font-size:11px}.nav-cta{font-size:11px;padding:9px}.nav-cta span{display:none}.nav-links{gap:28px;font-size:12px}
+  .home-page .hero h1{font-size:clamp(33px,9vw,42px)}.home-page .hero-subtitle{font-size:15px}.home-page .hero-grid{padding:42px 0 48px;gap:42px}.home-page .hero-buttons{flex-wrap:nowrap;gap:10px}.home-page .hero-buttons .btn{width:auto;flex:1;padding:13px 12px;font-size:13px;gap:8px}
+  .device-network-label{font-size:8px;letter-spacing:.1em}.device-diagram{height:350px;margin-top:15px}.device-windows,.device-mac,.device-linux{width:102px}.device-windows{left:2%;top:3%}.device-mac{right:2%;top:3%}.device-screen{min-height:79px;gap:7px}.device-screen svg{width:24px;height:24px}.device-screen strong{font-size:11px}.account-hub{width:120px;height:120px}.account-hub strong{font-size:17px}.account-avatar{width:29px;height:29px}.device-android,.device-ios{width:66px}.device-android .device-screen,.device-ios .device-screen{min-height:102px}.device-network figcaption{margin-top:22px}
+  .country-card{padding:17px 14px;gap:12px}.country-card img{width:40px;height:30px}.country-card h3{font-size:15px}.country-card div>span{font-size:9px}.country-arrow{display:none}.country-grid{gap:12px}.home-page .section-heading{margin-bottom:32px}.channel-note{font-size:11px}.trial-details{gap:24px}
+}
+@media(prefers-reduced-motion:reduce){.connection-step{transition:none}}
+
+.mobile-break{display:none}
+@media(max-width:470px){.mobile-break{display:block}}

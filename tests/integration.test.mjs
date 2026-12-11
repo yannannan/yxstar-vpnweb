@@ -123,3 +123,68 @@ test('商城生产短信失败不得回退演示码供单点登录使用',{skip:
   const response=await route.POST(new Request('https://mall/api/auth/send-code',{method:'POST',body:JSON.stringify({phone:'13800000000'})}));
   assert.equal(response.status,503);assert.equal(saved,false);assert.equal((await response.json()).demoCode,undefined);
 });
+
+
+function trialFixture(enabled='true') {
+  const f=fixture();
+  f.sql.exec("ALTER TABLE vpn_plans ADD COLUMN slug TEXT; INSERT INTO vpn_plans(id,price_cents,points_price,duration_days,traffic_bytes,can_carry,active,is_trial,slug) VALUES(2,0,0,1,1073741824,0,1,1,'trial')");
+  const auth={requireUser:async()=>({id:1})};
+  const trial=load(local('lib/trial.ts'));
+  const route=load(local('app/api/trial/route.ts'),{'@/lib/db':f.db,'@/lib/auth':auth,'@/lib/http':f.http,'@/lib/trial':trial},{ENABLE_FREE_TRIAL:enabled});
+  const request=()=>new Request('https://vpn.example.com/api/trial',{method:'POST',headers:{origin:'https://vpn.example.com'}});
+  return {...f,auth,route,trial,request};
+}
+test('7天试用保留服务端总开关，关闭时不验证用户或访问数据库',async()=>{
+  const f=trialFixture('false');f.auth.requireUser=async()=>{throw Error('must not read session');};
+  assert.equal((await f.route.POST(f.request())).status,503);
+  const response=await f.route.GET();assert.equal((await response.json()).enabled,false);
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  assert.equal(f.query('SELECT trial_claimed FROM vpn_user_profiles')[0].trial_claimed,0);
+});
+test('试用领取从现在起精确7天，记录7天时长并使用配置流量，不扣余额',async()=>{
+  const f=trialFixture();f.execute('UPDATE vpn_plans SET traffic_bytes=? WHERE id=2',[2*1073741824]);
+  const before=Date.now();assert.equal((await f.route.POST(f.request())).status,200);
+  const sub=f.query('SELECT * FROM vpn_subscriptions')[0];
+  assert.equal(sub.duration_days,7);assert.equal(sub.base_bytes,2*1073741824);
+  assert.equal(new Date(sub.expires_at+'Z')-new Date(sub.starts_at+'Z'),7*86400000);
+  assert.ok(new Date(sub.starts_at+'Z').getTime()>=before);
+  assert.equal(f.query('SELECT trial_claimed FROM vpn_user_profiles')[0].trial_claimed,1);
+  assert.equal(await f.points.pointsBalance(1),100);assert.equal(f.query('SELECT * FROM points_ledger').length,0);
+});
+test('并发和重复领取7天试用只开通一次',async()=>{
+  const f=trialFixture();const r=await Promise.all([f.route.POST(f.request()),f.route.POST(f.request())]);
+  assert.deepEqual(r.map(x=>x.status).sort(),[200,409]);assert.equal(f.query('SELECT * FROM vpn_subscriptions').length,1);
+});
+test('后台关闭试用时GET状态和领取一致，已有订阅不受开关影响',async()=>{
+  const f=trialFixture();await f.route.POST(f.request());
+  const original=f.query('SELECT * FROM vpn_subscriptions')[0];
+  f.execute('UPDATE vpn_plans SET active=0 WHERE id=2');
+  assert.equal((await (await f.route.GET()).json()).enabled,false);
+  assert.deepEqual(f.query('SELECT * FROM vpn_subscriptions')[0],original);
+  const other=trialFixture();other.execute('UPDATE vpn_plans SET active=0 WHERE id=2');
+  assert.equal((await other.route.POST(other.request())).status,503);
+  assert.equal(other.query('SELECT trial_claimed FROM vpn_user_profiles')[0].trial_claimed,0);
+});
+test('试用拒绝跨站、未登录和已有订阅，权益写入失败时回滚领取标记',async()=>{
+  const f=trialFixture();assert.equal((await f.route.POST(new Request('https://vpn.example.com/api/trial',{method:'POST',headers:{origin:'https://evil.example'}}))).status,403);
+  f.auth.requireUser=async()=>{throw new f.http.ApiError(401,'未登录');};assert.equal((await f.route.POST(f.request())).status,401);
+  f.auth.requireUser=async()=>({id:1});
+  f.sql.exec("INSERT INTO vpn_subscriptions(user_id,plan_id,status,duration_days,base_bytes,can_carry) VALUES(1,1,'queued',31,100,0)");
+  assert.equal((await f.route.POST(f.request())).status,409);
+  assert.equal(f.query('SELECT trial_claimed FROM vpn_user_profiles')[0].trial_claimed,0);
+  const broken=trialFixture();broken.sql.exec("CREATE TRIGGER fail_trial BEFORE INSERT ON vpn_subscriptions BEGIN SELECT RAISE(ABORT,'write failed');END");
+  assert.equal((await broken.route.POST(broken.request())).status,500);
+  assert.equal(broken.query('SELECT trial_claimed FROM vpn_user_profiles')[0].trial_claimed,0);
+  assert.equal(broken.query('SELECT * FROM vpn_subscriptions').length,0);
+});
+test('试用后台开关只允许管理员并写审计日志，参数不合法不得更新',async()=>{
+  const f=trialFixture();f.sql.exec('CREATE TABLE vpn_audit(actor_id INTEGER,action TEXT,target_type TEXT,target_id TEXT)');
+  const auth={requireAdmin:async()=>{throw new f.http.ApiError(403,'需要管理员');}};
+  const admin=load(local('app/api/admin/route.ts'),{'@/lib/db':f.db,'@/lib/auth':auth,'@/lib/orders':f.orders,'@/lib/http':f.http});
+  const req=enabled=>new Request('https://vpn.example.com/api/admin',{method:'POST',headers:{origin:'https://vpn.example.com','content-type':'application/json'},body:JSON.stringify({action:'toggle-trial',enabled})});
+  assert.equal((await admin.POST(req(false))).status,403);assert.equal(f.query('SELECT active FROM vpn_plans WHERE id=2')[0].active,1);
+  auth.requireAdmin=async()=>({id:2});assert.equal((await admin.POST(req('false'))).status,400);
+  assert.equal((await admin.POST(req(false))).status,200);assert.equal(f.query('SELECT active FROM vpn_plans WHERE id=2')[0].active,0);
+  assert.equal(f.query('SELECT * FROM vpn_audit')[0].action,'toggle-trial');
+  assert.equal((await admin.POST(req(true))).status,200);assert.equal(f.query('SELECT active FROM vpn_plans WHERE id=2')[0].active,1);
+});

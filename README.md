@@ -1,4 +1,4 @@
-# 宇星 VPN 订阅商业平台 · YXStar VPN Web
+# 宇星脉通VPN 订阅商业平台 · YXStar VPN Web
 
 **V1.0 业务 MVP**，采用 [yxshop](https://github.com/yannannan/yxshop) 的 React 19 / Next.js 16 / Vinext / Vite / TypeScript / MySQL 8 / Nginx 技术体系，现已改造为连接现有商城数据库，复用用户、充值订单、收款码、积分钱包与流水。商业模式参考 [Devpn](https://devpn.github.io/) 公开的套餐、邀请和订阅体系。品牌、界面与代码均为独立设计，非 Devpn 官方项目。
 
@@ -49,3 +49,13 @@ VPN 有自己的 `/points` 充值与收银台；两站共用同一余额和流�
 正式经营前，需要完成线下/线上全链路验收、经营资质评估、支付签约、数据保护与用户权益条款。更多说明见 [产品范围](docs/PRODUCT_SCOPE.md) 和 [部署文档](docs/DEPLOY.md)。
 
 分支约定：固定在 dev 开发；验证后由助手提交、推送并合并到 main。交付后本地切换到 main，执行 `git pull --ff-only origin main` 拉取最新代码，用户可以直接运行测试；下次开发前再切回 dev。聊天窗口迁移交接 Markdown **绝不上传 GitHub**。
+
+## 7天免费试用与首页（2026-12-11）
+
+首页导航为首页、免费体验、订阅套餐、使用教程、个人中心、登录/注册。共享积分入口保留在个人中心及使用教程的共享积分说明中。
+
+已有数据库请执行 `sql/004_seven_day_trial.sql`。它只同步试用套餐说明与7天时长，不修改已领取订阅、不重置领取次数、不自动开放试用。新数据库执行002后也需执行004。
+
+试用需服务端 `ENABLE_FREE_TRIAL=true` 并重启服务，再由 VPN `/admin` 的“7天免费试用”开关控制领取。两个开关默认关闭；`/free` 显示实际开放状态并提供领取入口。每账户一次，默认流量仍为1GiB（已有套餐配置保留）；有效期自领取起7天，流量用尽会提前结束。SQL未对生产数据库自动执行。
+
+Clash Verge猫图标和九国旗帜均本地提供，来源与许可证见 `public/ASSET_SOURCES.md`。

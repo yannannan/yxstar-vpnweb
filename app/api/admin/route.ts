@@ -13,7 +13,7 @@ export async function GET(req:Request){
       rows("SELECT id,name,country,server,port,protocol,enabled FROM vpn_nodes ORDER BY sort_order,id"),
       rows<{users:string;paid:string;pending:string}>("SELECT (SELECT COUNT(*) FROM vpn_user_profiles) AS users,(SELECT COUNT(*) FROM vpn_orders WHERE status='paid') AS paid,(SELECT COUNT(*) FROM vpn_orders WHERE status='pending') AS pending")
     ]);
-    return NextResponse.json({orders,plans,nodes,summary:summary[0]},{headers:privateHeaders});
+    return NextResponse.json({orders,plans,nodes,summary:summary[0],trial:{serviceEnabled:process.env.ENABLE_FREE_TRIAL==="true"}},{headers:privateHeaders});
   }catch(e){return respondError(e);}
 }
 export async function POST(req:Request){
@@ -29,6 +29,11 @@ export async function POST(req:Request){
       const id=str(b.orderId,36);
       if(!/^[a-f0-9-]{36}$/.test(id))throw new ApiError(400,"订单格式错误");
       await rejectOrder(admin.id,id);
+    }else if(action==="toggle-trial"){
+      if(typeof b.enabled!=="boolean")throw new ApiError(400,"试用开关参数无效");
+      const plans=await rows("SELECT id FROM vpn_plans WHERE slug='trial' AND is_trial=1");
+      if(!plans[0])throw new ApiError(503,"请先执行试用套餐升级SQL");
+      await execute("UPDATE vpn_plans SET active=? WHERE slug='trial' AND is_trial=1",[b.enabled?1:0]);
     }else if(action==="create-plan"){
       const name=str(b.name,120),slug=str(b.slug,64);
       const points=Number(b.pointsPrice||0),price=Number(b.priceCents),days=Number(b.durationDays),gib=Number(b.trafficGiB),devices=Number(b.deviceLimit);
@@ -54,7 +59,7 @@ export async function POST(req:Request){
       if(!Number.isSafeInteger(id)||id<1)throw new ApiError(400,"节点编号错误");
       await execute("UPDATE vpn_nodes SET enabled=? WHERE id=?",[enabled,id]);
     }else throw new ApiError(400,"不支持的管理操作");
-    await execute("INSERT INTO vpn_audit(actor_id,action,target_type,target_id) VALUES(?,?,?,?)",[admin.id,action,"admin",str(b.orderId||b.nodeId||b.planId||b.slug||"",120)]);
+    await execute("INSERT INTO vpn_audit(actor_id,action,target_type,target_id) VALUES(?,?,?,?)",[admin.id,action,"admin",str(b.orderId||b.nodeId||b.planId||b.slug||(action==="toggle-trial"?"trial":""),120)]);
     return NextResponse.json({ok:true},{headers:privateHeaders});
   }catch(e){
     if((e as {code?:string})?.code==="ER_DUP_ENTRY")return NextResponse.json({error:"编号或名称重复"},{status:409});
