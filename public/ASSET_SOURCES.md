@@ -16,3 +16,12 @@
   来源：https://github.com/tabler/tabler-icons/tree/main/icons/outline
 - `images/connection-orbits.webp`：根据用户选择的第二张设计图，使用内置 Image Gen 生成的深蓝轨道装饰背景；页面标题、步骤、图标和操作入口均为独立界面元素。
   生成提示：1440×600 深蓝网页背景，保留细蓝轨道弧线及少量星点，移除所有文字、数字、图标、按钮和水平主连线。
+
+## Hiddify 客户端标识
+
+- `images/hiddify.svg`：Hiddify 官方应用仓库的64×64蓝色图标，未修改，仅用于识别客户端及链接教程。
+  来源：https://github.com/hiddify/hiddify-app/blob/main/assets/images/logo.svg
+  上游许可全文：`images/hiddify-LICENSE`（Hiddify Extended GNU GPL v3，含上游附加条款）。
+  原项目：https://github.com/hiddify/hiddify-app
+- Hiddify 使用步骤依据：https://hiddify.com/app/How-to-use-Hiddify-app/
+- 网站品牌为宇星脉通VPN；Hiddify 与 Clash Verge 为独立客户端。

@@ -58,4 +58,4 @@ VPN 有自己的 `/points` 充值与收银台；两站共用同一余额和流�
 
 试用需服务端 `ENABLE_FREE_TRIAL=true` 并重启服务，再由 VPN `/admin` 的“7天免费试用”开关控制领取。两个开关默认关闭；`/free` 显示实际开放状态并提供领取入口。每账户一次，默认流量仍为1GiB（已有套餐配置保留）；有效期自领取起7天，流量用尽会提前结束。SQL未对生产数据库自动执行。
 
-Clash Verge猫图标和九国旗帜均本地提供，来源与许可证见 `public/ASSET_SOURCES.md`。
+Clash Verge猫图标、Hiddify官方图标和九国旗帜均本地提供，来源与上游许可见 `public/ASSET_SOURCES.md`。首页两个客户端入口分别链接至 `/docs#clash-verge` 与 `/docs#hiddify` 的使用教程。Hiddify图标未经修改，来源为 https://github.com/hiddify/hiddify-app 。
