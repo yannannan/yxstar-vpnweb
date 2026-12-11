@@ -25,7 +25,7 @@ export default function HomePage() {
       <DeviceNetwork />
     </div></section>
     <section className="section section-muted channel-section" aria-labelledby="channels-title"><div className="container">
-      <div className="section-heading"><span className="section-kicker">GLOBAL NETWORK</span><h2 id="channels-title">支持网络通道</h2><p>多国家网络通道，一个账号自由选择。</p></div>
+      <div className="section-heading"><span className="section-kicker">GLOBAL NETWORK</span><h2 id="channels-title">VPN支持网络通道</h2><p>多国家网络通道，一个账号自由选择。</p></div>
       <ul className="country-grid">{countries.map(([code, name, english]) => <li className="country-card" key={code}><img src={`/flags/${code}.svg`} alt={`${name}国旗`} width="56" height="42" loading="lazy" /><div><h3>{name}</h3><span>{english}</span></div><span className="country-arrow" aria-hidden="true">↗</span></li>)}</ul>
       <p className="channel-note">可用通道与设备数量以所选套餐和客户端实际展示为准。</p>
     </div></section>

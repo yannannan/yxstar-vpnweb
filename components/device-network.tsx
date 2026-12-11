@@ -33,6 +33,6 @@ export function DeviceNetwork() {
       </div>
       {devices.map(device => <div className={`device-card device-${device.platform}`} key={device.platform}><div className="device-screen"><PlatformIcon platform={device.platform} /><strong>{device.name}</strong></div><span className="device-kind">{device.type}</span></div>)}
     </div>
-    <figcaption><span className="device-caption-icon" aria-hidden="true">⇄</span><div><strong>电脑、手机，一个账号就够了</strong><span>桌面端与移动端，连接你的日常</span></div></figcaption>
+    <figcaption><span className="device-caption-icon" aria-hidden="true">⇄</span><div><strong>电脑、手机，扫描订阅同步一键上网</strong><span>桌面端与移动端，连接你的日常</span></div></figcaption>
   </figure>;
 }
