@@ -9,3 +9,10 @@
 - 终端连接示意图使用本站 React / SVG / CSS 绘制。
 
 所有图片随项目部署，页面运行时无需访问上述来源。
+
+## 深蓝连接流程
+
+- `icons/connection/*.svg`：Tabler Icons outline 图标，仅调整描边为浅色以适配深色背景；MIT 许可证见同目录 LICENSE。
+  来源：https://github.com/tabler/tabler-icons/tree/main/icons/outline
+- `images/connection-orbits.webp`：根据用户选择的第二张设计图，使用内置 Image Gen 生成的深蓝轨道装饰背景；页面标题、步骤、图标和操作入口均为独立界面元素。
+  生成提示：1440×600 深蓝网页背景，保留细蓝轨道弧线及少量星点，移除所有文字、数字、图标、按钮和水平主连线。
