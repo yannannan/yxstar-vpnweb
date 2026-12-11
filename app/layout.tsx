@@ -10,7 +10,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return <html lang="zh-CN"><body><div className="site-shell">
     <header className="site-header"><div className="container nav-inner">
       <Link href="/" className="brand" aria-label="畅游 VPN 首页"><span className="brand-icon" aria-hidden="true">✦</span><span>畅游{" "}<span className="brand-accent">VPN</span><small>CHANGYOU VPN</small></span></Link>
-      <nav className="nav-links" aria-label="主导航"><Link href="/">宇星脉通</Link><Link href="/free">免费7天试用</Link><Link href="/plans">订阅套餐</Link><Link href="/docs">使用教程</Link></nav>
+      <nav className="nav-links" aria-label="主导航"><a href="https://www.yxstar.shop" target="_blank" rel="noopener noreferrer">宇星脉通</a><Link href="/free">免费7天试用</Link><Link href="/plans">订阅套餐</Link><Link href="/docs">使用教程</Link></nav>
       <div className="nav-actions"><Link className="nav-account" href="/dashboard">个人中心</Link><Link className="nav-cta" href="/login">登录/注册 <span aria-hidden="true">↗</span></Link></div>
     </div></header>
     {children}
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <div><div className="foot-brand">✦ 畅游VPN</div><p>一个账号，连接你的每一台设备。<br />Windows · macOS · Linux · Android · iOS</p></div>
       <div><strong>产品服务</strong><Link href="/free">免费7天试用</Link><Link href="/plans">订阅套餐</Link><Link href="/dashboard">个人中心</Link></div>
       <div><strong>帮助支持</strong><Link href="/docs">使用教程</Link><Link href="/terms">服务条款</Link><Link href="/privacy">隐私政策</Link></div>
-      <div><strong>宇星账户</strong><p>与宇星商城共享账户和积分余额。</p><Link href="/docs#shared-points">查看共享积分说明 →</Link></div>
+      <div><strong><a className="footer-account-link" href="https://www.yxstar.shop" target="_blank" rel="noopener noreferrer">宇星脉通账户</a></strong><p>与宇星商城共享账户和积分余额。</p><Link href="/docs#shared-points">查看共享积分说明 →</Link></div>
     </div><div className="container copyright">© 2026 畅游VPN · Changyou VPN</div></footer>
   </div></body></html>;
 }
