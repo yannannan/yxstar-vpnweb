@@ -13,7 +13,7 @@ export default function HomePage() {
     <section className="hero"><div className="container hero-grid">
       <div className="hero-copy">
         <div className="eyebrow">YXSTAR MAITONG VPN <span className="eyebrow-dot" /></div>
-        <h1>稳定不限速，<br /><span className="gradient-text">多通道链接</span><br />自由切换</h1>
+        <h1>稳定不限速，<br /><span className="gradient-text">多通道链接</span>{" "}自由切换</h1>
         <p className="hero-subtitle">跨网无国界，分享即可获得免费试用7天</p>
         <div className="hero-client"><img src="/images/clash-verge.png" alt="Clash Verge 猫图标" width="42" height="42" /><div><strong>Clash Verge</strong><span>订阅导入，轻松连接</span></div><span className="client-check" aria-hidden="true">✓</span></div>
         <div className="hero-buttons"><Link className="btn btn-primary" href="/free">免费7天试用 <span aria-hidden="true">↗</span></Link><Link className="btn btn-outline-light" href="/plans">查看订阅套餐 <span aria-hidden="true">→</span></Link><Link className="btn btn-outline-light" href="/docs">使用教程 <span aria-hidden="true">→</span></Link></div>
