@@ -1,6 +1,6 @@
 type Platform = "windows" | "mac" | "linux" | "android" | "ios";
 
-function PlatformIcon({ platform }: { platform: Platform }) {
+export function PlatformIcon({ platform }: { platform: Platform }) {
   if (platform === "windows") return <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="m3 6 11-1.6V15H3zm13-1.9L29 2v13H16zM3 17h11v10.6L3 26zm13 0h13v13l-13-2z" /></svg>;
   if (platform === "linux") return <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="4" /><path d="m8 12 5 4-5 4m9 0h7" /></svg>;
   if (platform === "android") return <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M6 15a10 10 0 0 1 20 0v9H6zm3 11h4v4H9zm10 0h4v4h-4zM1 15h3v10H1zm27 0h3v10h-3z" /><path d="m9 3 3 5m11-5-3 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="12" cy="12" r="1" fill="#153956" /><circle cx="20" cy="12" r="1" fill="#153956" /></svg>;

@@ -58,4 +58,8 @@ VPN 有自己的 `/points` 充值与收银台；两站共用同一余额和流�
 
 试用需服务端 `ENABLE_FREE_TRIAL=true` 并重启服务，再由 VPN `/admin` 的“7天免费试用”开关控制领取。两个开关默认关闭；`/free` 显示实际开放状态并提供领取入口。每账户一次，默认流量仍为1GiB（已有套餐配置保留）；有效期自领取起7天，流量用尽会提前结束。SQL未对生产数据库自动执行。
 
-Clash Verge猫图标、Hiddify官方图标和九国旗帜均本地提供，来源与上游许可见 `public/ASSET_SOURCES.md`。首页两个客户端入口分别链接至 `/docs#clash-verge` 与 `/docs#hiddify` 的使用教程。Hiddify图标未经修改，来源为 https://github.com/hiddify/hiddify-app 。
+Clash Verge猫图标、Hiddify官方图标和九国旗帜均本地提供，来源与上游许可见 `public/ASSET_SOURCES.md`。首页两个客户端入口分别链接至 `/docs?platform=windows&client=clash#tutorial` 与 `/docs?platform=windows&client=hiddify#tutorial` 的使用教程。Hiddify图标未经修改，来源为 https://github.com/hiddify/hiddify-app 。
+
+教程页采用系统目录与文章左右布局，包含 Windows、macOS、iOS/iPadOS、Android、Ubuntu 五组及21个客户端子菜单。系统和客户端选择保存在URL中，支持直接访问、刷新、前进和后退；手机端可展开教程目录。旧的 `#clients`、`#clash-verge`、`#hiddify`、`#connect`、`#subscribe` 与 `#shared-points` 入口保留。
+
+教程明确区分本站Clash订阅与其他协议：AnyConnect、PPTP未提供服务端，原生sing-box需要其专用配置，相关页面提供适用条件和可用替代教程。下载与说明仅链接各客户端官方项目或文档；不分发安装包、不新增协议接口，本次无需数据库SQL。首页首屏斜向扫光使用纯CSS，在减少动态效果设置下关闭。
