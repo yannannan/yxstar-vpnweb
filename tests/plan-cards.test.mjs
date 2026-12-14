@@ -32,3 +32,9 @@ test('价格的小数位及二进制流量单位保持准确', () => {
   assert.deepEqual(priceParts(198), ['1', '98']); assert.deepEqual(priceParts(0), ['0', '00']); assert.deepEqual(priceParts(1000000000), ['10000000', '00']);
   assert.equal(planTraffic(15 * 1073741824), '15.00 GiB'); assert.equal(planTraffic(1440 * 1073741824), '1.41 TiB');
 });
+
+test('0设备额度显示无限制，五年套餐及大流量按配置显示', () => {
+  const plan = publicPlan({ ...row, duration_days: 1860, device_limit: 0, traffic_bytes: 3600 * 1073741824 });
+  const tree = SubscriptionPlanCard({ plan, disabled: false, busy: false, onBuy() {} });
+  assert.ok(text(tree).includes('无限制')); assert.ok(text(tree).includes('1860')); assert.ok(text(tree).includes('3.52 TiB')); assert.ok(!text(tree).includes('0 台'));
+});

@@ -38,8 +38,8 @@ export async function POST(req:Request){
       const name=str(b.name,120),slug=str(b.slug,64);
       const points=Number(b.pointsPrice||0),price=Number(b.priceCents),days=Number(b.durationDays),gib=Number(b.trafficGiB),devices=Number(b.deviceLimit);
       if(!Number.isSafeInteger(points)||points<0||points>1000000||!name||!/^[a-z0-9-]{2,64}$/.test(slug)||!Number.isSafeInteger(price)||price<0||price>1e9||
-         !Number.isInteger(days)||days<1||days>1095||!Number.isInteger(gib)||gib<1||gib>100000||
-         !Number.isInteger(devices)||devices<1||devices>50)throw new ApiError(400,"套餐参数无效");
+         !Number.isInteger(days)||days<1||days>1860||!Number.isInteger(gib)||gib<1||gib>100000||
+         !Number.isInteger(devices)||devices<0||devices>50)throw new ApiError(400,"套餐参数无效");
       await execute("INSERT INTO vpn_plans(slug,name,price_cents,points_price,duration_days,traffic_bytes,device_limit,can_carry,description) VALUES(?,?,?,?,?,?,?,?,?)",
         [slug,name,price,points,days,gib*1073741824,devices,b.canCarry?1:0,"后台创建套餐"]);
     }else if(action==="set-plan-points"){

@@ -13,7 +13,7 @@ export function SubscriptionPlanCard({ plan, disabled, busy, onBuy }: Props) {
     <p className="subscription-price-note">{original > Number(plan.price_cents) ? <>原价 <del>¥{(original / 100).toFixed(2)}</del><span>{Number(plan.price_cents) === 0 ? '免费' : (Number(plan.price_cents) / original * 10).toFixed(1) + '折'}</span></> : '按套餐周期计费'}</p>
     <dl className="subscription-facts">
       <div><dt>可用流量</dt><dd>{planTraffic(plan.traffic_bytes)}</dd></div>
-      <div><dt>设备额度</dt><dd>{Number(plan.device_limit) > 0 ? plan.device_limit + ' 台' : '以套餐说明为准'}</dd></div>
+      <div><dt>设备额度</dt><dd>{Number(plan.device_limit) === 0 ? '无限制' : Number(plan.device_limit) > 0 ? plan.device_limit + ' 台' : '以套餐说明为准'}</dd></div>
       <div><dt>流量继承</dt><dd>{Number(plan.can_carry) ? '支持' : '不支持'}</dd></div>
       <div><dt>流量计算</dt><dd>套餐总量</dd></div>
       <div><dt>通道切换</dt><dd>按已开通节点</dd></div>
