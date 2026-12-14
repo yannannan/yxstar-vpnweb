@@ -24,10 +24,10 @@ export function DocsNavigation({ groups, platform, client }: Props) {
       {groups.map(group => {
         const open = !closedGroups.includes(group.id);
         return <div className={`docs-nav-group${platform === group.id ? " is-current" : ""}`} key={group.id}>
-          <div className="docs-group-heading">
-            <Link href={group.href} aria-current={platform === group.id && !client ? "page" : undefined} onClick={() => setMobileOpen(false)}><span className="docs-platform-icon" aria-hidden="true"><PlatformIcon platform={icons[group.id as keyof typeof icons]} /></span>{group.name}</Link>
-            <button type="button" aria-label={`${open ? "收起" : "展开"}${group.name}`} aria-expanded={open} aria-controls={`docs-group-${group.id}`} onClick={() => toggleGroup(group.id)}><span className={`docs-chevron${open ? " is-open" : ""}`} aria-hidden="true" /></button>
-          </div>
+          <button className="docs-group-heading" type="button" aria-label={`${open ? "收起" : "展开"}${group.name}`} aria-expanded={open} aria-controls={`docs-group-${group.id}`} aria-current={platform === group.id && !client ? "page" : undefined} onClick={() => toggleGroup(group.id)}>
+            <span className="docs-group-label"><span className="docs-platform-icon" aria-hidden="true"><PlatformIcon platform={icons[group.id as keyof typeof icons]} /></span>{group.name}</span>
+            <span className={`docs-chevron${open ? " is-open" : ""}`} aria-hidden="true" />
+          </button>
           <ul id={`docs-group-${group.id}`} hidden={!open}>{group.children.map(item => <li key={item.id}><Link href={item.href} aria-current={platform === group.id && client === item.id ? "page" : undefined} onClick={() => setMobileOpen(false)}>{item.name}<span aria-hidden="true">→</span></Link></li>)}</ul>
         </div>;
       })}
