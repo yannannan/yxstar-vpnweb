@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { rows } from "@/lib/db";
 import { respondError } from "@/lib/http";
+import { publicPlan } from "@/lib/plans";
 export const runtime = "nodejs";
 export async function GET(){
   try{
-    const plans=await rows("SELECT id,slug,name,price_cents,points_price,duration_days,traffic_bytes,device_limit,can_carry,description FROM vpn_plans WHERE active=1 AND is_trial=0 ORDER BY sort_order,id");
-    return NextResponse.json({plans},{headers:{"Cache-Control":"public, max-age=30"}});
+    const plans=await rows<Record<string,unknown>>("SELECT * FROM vpn_plans WHERE active=1 AND is_trial=0 ORDER BY sort_order,id");
+    return NextResponse.json({plans:plans.map(publicPlan)},{headers:{"Cache-Control":"no-store"}});
   }catch(e){return respondError(e);}
 }

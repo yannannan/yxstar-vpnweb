@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { SubscriptionPlanCard } from "@/components/subscription-plan-card";
+import type { Plan } from "@/lib/plans";
 
-type Plan = {id:number;slug:string;name:string;price_cents:number;points_price:number;duration_days:number;traffic_bytes:number;device_limit:number;can_carry:number;active:number;is_trial:number;description:string};
 type Order = {id:string;amount_cents:number;status:string;created_at:string;paid_at?:string;plan_name:string;email?:string;phone?:string;receipt_reference?:string};
 type Subscription = {id:number;status:string;base_bytes:number;inherited_bytes:number;used_bytes:number;starts_at:string|null;expires_at:string|null;plan_name:string};
 type Dashboard = {pointsBalance:number;user:{phone:string;email:string;role:string;referralCode:string;trialClaimed:boolean};subs:Subscription[];orders:Order[];tokenIssued:boolean;referral?:{total:string;accrued:string}};
@@ -40,19 +41,10 @@ export function PlansView(){
       setMessage(String(data.message||"订单已创建"));
     }catch(e){setError((e as Error).message);}finally{setBusy(0);}
   }
-  return <section className="container section-slim"><Notice message={error} error/><Notice message={message}/>
+  return <section className="container section-slim subscription-section"><Notice message={error} error/><Notice message={message}/>
     {loading?<Loading/>:plans.length===0?<Empty>暂无已上架套餐。请先由管理员配置数据库与套餐。</Empty>:
-    <div className="plans-grid">{plans.map((plan,index)=><article className={"plan-card "+(index===1?"plan-featured":"")} key={plan.id}>
-      {index===1&&<span className="plan-recommend">推荐选择</span>}
-      <div className="plan-top"><span className="plan-type">YXSTAR / {plan.slug.toUpperCase()}</span><h2>{plan.name}</h2><p>{plan.description}</p></div>
-      <div className="plan-price">{money(plan.price_cents)} <small>/ {plan.duration_days} 天</small></div>
-      <div className="plan-line"/>
-      <ul className="plan-benefits"><li><span>✓</span> 总流量 {gib(plan.traffic_bytes)}</li><li><span>✓</span> {plan.device_limit} 台设备额度（设备并发尚待接入）</li>
-      <li><span>✓</span> {plan.can_carry?"支持符合规则的流量继承":"不支持流量继承"}</li><li><span>✓</span> 套餐排队与订单查询</li></ul>
-      <button className={"btn "+(index===1?"btn-primary":"btn-outline")} disabled={busy!==0} onClick={()=>buy(plan.id)}>{busy===plan.id?"提交中…":"创建购买订单"} <span>→</span></button>
-      {Number(plan.points_price)>0&&<button className="btn btn-outline" style={{marginTop:12}} disabled={busy!==0} onClick={()=>buy(plan.id,"points",Number(plan.points_price))}>{plan.points_price} 共享积分兑换</button>}
-    </article>)}</div>}
-    <p className="helper-text">演示套餐初始价格不代表 Devpn 官方售价。点击创建订单不会扣费，管理员人工核验付款后才会开通。</p>
+    <div className="subscription-catalog"><div className="subscription-grid">{plans.map(plan=><SubscriptionPlanCard key={plan.id} plan={plan} disabled={busy!==0} busy={busy===plan.id} onBuy={buy}/>)}</div></div>}
+    <p className="helper-text">现金购买创建待核验订单，管理员核验后开通；积分兑换按当前配置扣减两站共享积分。设备额度为套餐约定，当前不做并发强制限制；流量按套餐总量计算，不按月重置。</p>
   </section>;
 }
 

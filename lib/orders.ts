@@ -17,7 +17,7 @@ async function lockUser(c:DbConnection,id:number) {
 export async function createOrder(userId:number,planId:number):Promise<string> {
   return transaction(async c=>{
     await lockUser(c,userId);
-    const plans=await rows<Plan>("SELECT * FROM vpn_plans WHERE id=? AND active=1 AND is_trial=0",[planId],c);
+    const plans=await rows<Plan>("SELECT * FROM vpn_plans WHERE id=? AND active=1 AND is_trial=0 FOR UPDATE",[planId],c);
     if(!plans[0])throw new ApiError(400,"套餐不可购买");
     const id=randomUUID();
     await execute("INSERT INTO vpn_orders(id,user_id,plan_id,amount_cents) VALUES(?,?,?,?)",[id,userId,planId,plans[0].price_cents],c);
