@@ -1,6 +1,6 @@
 import { planTraffic, priceParts, type Plan } from '@/lib/plans';
 
-type Props = { plan: Plan; disabled: boolean; busy: boolean; onBuy: (id: number, method?: string, points?: number) => void };
+type Props = { plan: Plan; disabled: boolean; busy: boolean; onBuy: (id: number, priceCents: number) => void };
 
 export function SubscriptionPlanCard({ plan, disabled, busy, onBuy }: Props) {
   const recommended = Number(plan.is_recommended) === 1;
@@ -19,8 +19,6 @@ export function SubscriptionPlanCard({ plan, disabled, busy, onBuy }: Props) {
       <div><dt>通道切换</dt><dd>按已开通节点</dd></div>
     </dl>
     <p className="subscription-description">{plan.description || '在有效期内使用套餐流量，按实际可用通道连接。'}</p>
-    <div className="subscription-actions"><button className={'btn ' + (recommended ? 'btn-primary' : 'btn-outline')} disabled={disabled} aria-busy={busy} onClick={() => onBuy(plan.id, 'manual')}>{busy ? '提交中…' : '购买套餐'}</button>
-      {Number(plan.points_price) > 0 && <button className="btn btn-outline subscription-points" disabled={disabled} onClick={() => onBuy(plan.id, 'points', Number(plan.points_price))}>{plan.points_price} 共享积分兑换</button>}
-    </div>
+    <div className="subscription-actions"><button className={'btn ' + (recommended ? 'btn-primary' : 'btn-outline')} disabled={disabled || !plan.paymentReady} aria-busy={busy} onClick={() => onBuy(plan.id, Number(plan.price_cents))}>{busy ? '提交中…' : plan.paymentReady ? '立即开通' : '收款方式待配置'}</button></div>
   </article>;
 }

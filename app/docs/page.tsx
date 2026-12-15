@@ -20,7 +20,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
         <section><span>02</span><h3>开通套餐</h3><p>选择所需套餐并提交订单，付款经管理员核验后开通。</p><Link href="/plans">查看订阅套餐 →</Link></section>
         <section id="subscribe"><span>03</span><h3>复制订阅地址</h3><p>在个人中心生成并复制专属链接。重新生成后，旧地址会立即失效。</p><Link href="/dashboard">获取订阅地址 →</Link></section>
       </div></section>
-      <section className="docs-shared-points" id="shared-points"><span className="section-kicker">SHARED ACCOUNT</span><h2>宇星商城共享积分说明</h2><p>畅游 VPN 与宇星商城共用账户、充值体系、积分余额和流水。在任一站点充值，两站均可使用；消费会同步扣减共享余额。</p><p>VPN 设有独立的充值页面与套餐展示。积分兑换价格以后台配置为准，不自动按人民币金额换算。充值经管理员核验实际收款后到账，已有商城积分无需迁移或重复充值。</p><div className="docs-inline-links"><Link href="/points">VPN 充值与共享积分 →</Link><a href={new URL(process.env.MALL_ORIGIN || "https://www.yxstar.shop").origin + "/points"} target="_blank" rel="noopener noreferrer">到宇星商城查看积分 ↗</a></div></section>
+      <section className="docs-shared-points" id="shared-points"><span className="section-kicker">SHARED ACCOUNT</span><h2>共用账户与人民币付款说明</h2><p>畅游 VPN 继续使用宇星商城账户登录，并展示同一商城积分余额。VPN对积分只做查询，套餐购买不充值、不兑换、不扣减商城积分。</p><p>在订阅套餐中选择套餐，按订单人民币金额扫描微信或支付宝收款码，等待管理员核验实际到账后开通。每个订单保留创建时的金额、权益和收款码；旧积分记录保留，不换算为金额。</p><div className="docs-inline-links"><Link href="/plans">人民币购买VPN套餐 →</Link><Link href="/points">查看商城积分 →</Link></div></section>
       <p className="docs-security-note">订阅地址是个人访问凭据，请勿公开分享。实际可用节点、协议和流量以所选套餐及客户端展示为准。</p>
     </div>
   </div></main>;

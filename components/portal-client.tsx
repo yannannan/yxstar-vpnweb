@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SubscriptionPlanCard } from "@/components/subscription-plan-card";
 import type { Plan } from "@/lib/plans";
+import { CashCheckout } from "./cash-checkout";
+import { VpnPlanManagement } from "./admin-vpn-plan-management";
 
 type Order = {id:string;amount_cents:number;status:string;created_at:string;paid_at?:string;plan_name:string;email?:string;phone?:string;receipt_reference?:string};
 type Subscription = {id:number;status:string;base_bytes:number;inherited_bytes:number;used_bytes:number;starts_at:string|null;expires_at:string|null;plan_name:string};
@@ -28,33 +30,35 @@ function Empty({children}:{children:React.ReactNode}){return <div className="emp
 
 export function PlansView(){
   const [plans,setPlans]=useState<Plan[]>([]),[error,setError]=useState(""),[loading,setLoading]=useState(true);
-  const [busy,setBusy]=useState(0),[message,setMessage]=useState("");
+  const [busy,setBusy]=useState(0),[message,setMessage]=useState(""),[checkout,setCheckout]=useState("");
   useEffect(()=>{read("/api/plans").then(data=>setPlans(data.plans as Plan[])).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[]);
   const requests=useRef<Record<string,string>>({});
-  async function buy(id:number,paymentMethod="manual",expectedPoints=0){
+  async function buy(id:number,expectedPriceCents:number){
     setBusy(id);setError("");setMessage("");
     try{
-      const key=id+":"+paymentMethod;
+      const key=String(id);
       const requestId=requests.current[key] ||= crypto.randomUUID();
-      const data=await read("/api/orders",{planId:id,paymentMethod,requestId,expectedPoints});
+      const data=await read("/api/orders",{planId:id,paymentMethod:"manual",requestId,expectedPriceCents});
       delete requests.current[key];
-      setMessage(String(data.message||"订单已创建"));
+      setMessage(String(data.message||"订单已创建"));setCheckout(String(data.orderId));
     }catch(e){setError((e as Error).message);}finally{setBusy(0);}
   }
   return <section className="container section-slim subscription-section"><Notice message={error} error/><Notice message={message}/>
+    {checkout&&<CashCheckout orderId={checkout} onClose={()=>setCheckout("")}/>}
     {loading?<Loading/>:plans.length===0?<Empty>暂无已上架套餐。请先由管理员配置数据库与套餐。</Empty>:
     <div className="subscription-catalog"><div className="subscription-grid">{plans.map(plan=><SubscriptionPlanCard key={plan.id} plan={plan} disabled={busy!==0} busy={busy===plan.id} onBuy={buy}/>)}</div></div>}
-    <p className="helper-text">现金购买创建待核验订单，管理员核验后开通；积分兑换按当前配置扣减两站共享积分。设备额度为套餐约定，当前不做并发强制限制；流量按套餐总量计算，不按月重置。</p>
+    <p className="helper-text">按人民币直接扫码购买，管理员核验实际到账后开通，不建立充值余额，也不扣减商城积分。设备额度为套餐约定，当前不做并发强制限制；流量按套餐总量计算，不按月重置。</p>
   </section>;
 }
 
 export function AuthView({mode}:{mode:"login"|"register"}){
   const [ref,setRef]=useState(""),[failed,setFailed]=useState(false);
-  useEffect(()=>{const p=new URLSearchParams(window.location.search);setRef(p.get("ref")||"");setFailed(p.get("error")==="sso");},[]);
-  return <div className="auth-wrap"><div className="auth-art"><span className="section-kicker">YXSTAR ACCOUNT</span><h1>一个账户，<br/>两站共享积分。</h1><p>使用宇星商城手机号账户登录 VPN，充值和消费使用同一个积分余额。</p></div><section className="auth-form panel"><h2>{mode==="register"?"开通宇星账户":"登录畅游VPN"}</h2><p>前往宇星商城完成手机号验证，随后自动返回 VPN。已有商城账户可直接使用。</p><Notice message={failed?"登录授权未完成，请重新发起登录；若持续失败，请联系管理员检查配置。":""} error/><a className="btn btn-primary wide" href={"/api/auth/sso/start"+(ref?"?ref="+encodeURIComponent(ref):"")}>通过宇星商城登录 / 注册 →</a><p className="tiny">两站使用独立域名；本页通过单点登录确认身份，不接收商城密码或短信验证码。</p></section></div>;
+  useEffect(()=>{const timer=window.setTimeout(()=>{const p=new URLSearchParams(window.location.search);setRef(p.get("ref")||"");setFailed(p.get("error")==="sso");},0);return()=>window.clearTimeout(timer);},[]);
+  return <div className="auth-wrap"><div className="auth-art"><span className="section-kicker">YXSTAR ACCOUNT</span><h1>一个账户，<br/>两站共享积分。</h1><p>使用宇星商城手机号账户登录 VPN，并显示商城积分；VPN套餐按人民币独立付款。</p></div><section className="auth-form panel"><h2>{mode==="register"?"开通宇星账户":"登录畅游VPN"}</h2><p>前往宇星商城完成手机号验证，随后自动返回 VPN。已有商城账户可直接使用。</p><Notice message={failed?"登录授权未完成，请重新发起登录；若持续失败，请联系管理员检查配置。":""} error/><a className="btn btn-primary wide" href={"/api/auth/sso/start"+(ref?"?ref="+encodeURIComponent(ref):"")}>通过宇星商城登录 / 注册 →</a><p className="tiny">两站使用独立域名；本页通过单点登录确认身份，不接收商城密码或短信验证码。</p></section></div>;
 }
 
 export function DashboardView(){
+  const [checkout,setCheckout]=useState("");
   const [data,setData]=useState<Dashboard|null>(null),[err,setErr]=useState(""),[loading,setLoading]=useState(true);
   const [url,setUrl]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
   useEffect(()=>{read("/api/dashboard").then(d=>setData(d as unknown as Dashboard)).catch(e=>setErr(e.message)).finally(()=>setLoading(false));},[]);
@@ -72,8 +76,9 @@ export function DashboardView(){
   const active=data.subs.find(x=>x.status==="active"),queue=data.subs.filter(x=>x.status==="queued"),base=active?Number(active.base_bytes)+Number(active.inherited_bytes):0;
   return <div className="container dashboard"><div className="dashboard-head"><div><span className="section-kicker">MY DASHBOARD</span><h1>你好，{data.user.phone}</h1><p>管理订阅权益、订单和专属连接地址。</p></div><div className="button-row">{data.user.role==="admin"&&<Link className="btn btn-outline" href="/admin">运营后台</Link>}<button className="btn btn-outline" onClick={logout}>退出登录</button></div></div>
     <Notice message={err} error/><Notice message={message}/>
+    {checkout&&<CashCheckout orderId={checkout} onClose={()=>setCheckout("")}/>}
     <div className="stat-grid">
-      <div className="stat-card"><span>商城与VPN共享积分</span><strong>{data.pointsBalance}</strong><Link href="/points">VPN充值与积分明细 →</Link></div>
+      <div className="stat-card"><span>商城积分（仅查看）</span><strong>{data.pointsBalance}</strong><Link href="/points">查看商城积分与明细 →</Link></div>
       <div className="stat-card"><span>当前套餐</span><strong>{active?.plan_name||"尚未开通"}</strong><small>{active?.expires_at?"有效至 "+active.expires_at:"购买并核验后启用"}</small></div>
       <div className="stat-card"><span>当前流量剩余</span><strong>{active?gib(Math.max(0,base-Number(active.used_bytes))):"—"}</strong><small>{active?"总额度 "+gib(base):"暂无可用额度"}</small></div>
       <div className="stat-card"><span>排队套餐</span><strong>{queue.length}</strong><small>当前套餐结束后顺序生效</small></div>
@@ -107,15 +112,13 @@ export function InviteView(){
 export function AdminView(){
   const [data,setData]=useState<Admin|null>(null),[error,setError]=useState(""),[info,setInfo]=useState(""),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
   const [refs,setRefs]=useState<Record<string,string>>({});
-  const [planPoints,setPlanPoints]=useState<Record<number,string>>({});
-  const [plan,setPlan]=useState({name:"",slug:"",priceCents:"",pointsPrice:"0",durationDays:"31",trafficGiB:"100",deviceLimit:"2",canCarry:false});
   const [node,setNode]=useState({name:"",country:"",server:"",port:"1080",protocol:"socks5"});
   async function load(){
     setLoading(true);
     try{setData(await read("/api/admin") as unknown as Admin);setError("");}catch(e){setError((e as Error).message);}
     finally{setLoading(false);}
   }
-  useEffect(()=>{void load();},[]);
+  useEffect(()=>{const timer=window.setTimeout(()=>void load(),0);return()=>window.clearTimeout(timer);},[]);
   async function action(b:Record<string,unknown>){
     setBusy(true);setError("");setInfo("");
     try{
@@ -132,12 +135,7 @@ export function AdminView(){
     <div className="stat-grid"><div className="stat-card"><span>用户总数</span><strong>{data.summary.users}</strong></div><div className="stat-card"><span>已核验订单</span><strong>{data.summary.paid}</strong></div><div className="stat-card"><span>待核验订单</span><strong>{data.summary.pending}</strong></div><div className="stat-card"><span>当前节点配置</span><strong>{data.nodes.length}</strong></div></div>
     <section className="panel table-panel"><div className="panel-head"><h2>7天免费试用</h2><span className="tag">{data.trial.serviceEnabled && data.plans.some(p=>p.slug==="trial" && p.active) ? "开放领取" : "已关闭"}</span></div><p>每账号一次，领取后有效期7天，流量额度使用试用套餐配置。关闭后停止新领取，已领取权益仍按原到期时间生效。</p>{!data.trial.serviceEnabled && <p className="notice">服务端总开关未开启。需将 ENABLE_FREE_TRIAL 设置为 true 并重启服务，后台开关才会对外生效。</p>}<button className="btn btn-outline" disabled={busy || !data.plans.some(p=>p.slug==="trial")} onClick={()=>void action({action:"toggle-trial",enabled:!data.plans.some(p=>p.slug==="trial" && p.active)})}>{data.plans.some(p=>p.slug==="trial" && p.active) ? "关闭试用领取" : "开启试用领取"}</button></section>
     <section className="panel table-panel"><div className="panel-head"><h2>订单人工核验</h2><span className="tag">不会自动扣款</span></div><div className="table-scroll"><table><thead><tr><th>客户</th><th>套餐 / 订单</th><th>金额</th><th>状态</th><th>核验与操作</th></tr></thead><tbody>{data.orders.map(o=><tr key={o.id}><td>{o.phone}<small>{o.email}</small></td><td>{o.plan_name}<small><code>{o.id}</code></small></td><td>{money(o.amount_cents)}</td><td>{status[o.status]||o.status}</td><td>{o.status==="pending"?<div className="action-cell"><input placeholder="输入实际付款核验编号" value={refs[o.id]||""} onChange={e=>setRefs(v=>({...v,[o.id]:e.target.value}))}/><button disabled={busy} onClick={()=>approve(o.id)}>核验开通</button><button disabled={busy} className="danger-link" onClick={()=>{if(window.confirm("确定拒绝此订单？"))void action({action:"reject-order",orderId:o.id});}}>拒绝</button></div>:<small>{o.receipt_reference||"已处理"}</small>}</td></tr>)}</tbody></table>{!data.orders.length&&<Empty>暂无订单。</Empty>}</div></section>
-    <div className="two-col"><section className="panel"><h2>创建订阅套餐</h2><p>价格为人民币分，初始套餐仅为演示定价。</p><form className="admin-form" onSubmit={e=>{e.preventDefault();void action({action:"create-plan",name:plan.name,slug:plan.slug,priceCents:Number(plan.priceCents),pointsPrice:Number(plan.pointsPrice),durationDays:Number(plan.durationDays),trafficGiB:Number(plan.trafficGiB),deviceLimit:Number(plan.deviceLimit),canCarry:plan.canCarry});}}>
-      <label>套餐名称<input required value={plan.name} onChange={e=>setPlan({...plan,name:e.target.value})}/></label><label>标识（英文小写）<input required pattern="[a-z0-9-]{2,64}" value={plan.slug} onChange={e=>setPlan({...plan,slug:e.target.value})}/></label>
-      <div className="form-grid"><label>价格（分）<input type="number" min="0" required value={plan.priceCents} onChange={e=>setPlan({...plan,priceCents:e.target.value})}/></label><label>积分兑换价格（0为关闭）<input type="number" min="0" value={plan.pointsPrice} onChange={e=>setPlan({...plan,pointsPrice:e.target.value})}/></label><label>时长（天）<input type="number" min="1" max="1860" value={plan.durationDays} onChange={e=>setPlan({...plan,durationDays:e.target.value})}/></label>
-      <label>流量（GiB）<input type="number" min="1" value={plan.trafficGiB} onChange={e=>setPlan({...plan,trafficGiB:e.target.value})}/></label><label>设备额度（0为无限制）<input type="number" min="0" max="50" value={plan.deviceLimit} onChange={e=>setPlan({...plan,deviceLimit:e.target.value})}/></label></div>
-      <label className="check-inline"><input type="checkbox" checked={plan.canCarry} onChange={e=>setPlan({...plan,canCarry:e.target.checked})}/> 支持可继承的剩余流量</label><button className="btn btn-primary" disabled={busy}>保存套餐</button>
-    </form></section>
+    <div className="two-col">
     <section className="panel"><h2>添加授权代理节点</h2><p>首版支持无认证 HTTP / SOCKS5 节点配置。请输入你合法运营的服务器，不包含免费公网节点。</p><form className="admin-form" onSubmit={e=>{e.preventDefault();void action({action:"create-node",name:node.name,country:node.country,server:node.server,port:Number(node.port),protocol:node.protocol});}}>
       <label>节点名称<input required value={node.name} onChange={e=>setNode({...node,name:e.target.value})} placeholder="日本东京 01"/></label>
       <label>国家/地区<input required value={node.country} onChange={e=>setNode({...node,country:e.target.value})} placeholder="日本"/></label>
@@ -145,7 +143,8 @@ export function AdminView(){
       <div className="form-grid"><label>端口<input type="number" min="1" max="65535" required value={node.port} onChange={e=>setNode({...node,port:e.target.value})}/></label><label>协议<select value={node.protocol} onChange={e=>setNode({...node,protocol:e.target.value})}><option value="socks5">SOCKS5</option><option value="http">HTTP</option></select></label></div>
       <button className="btn btn-primary" disabled={busy}>保存为停用节点</button>
     </form></section></div>
-    <section className="panel table-panel"><h2>VPN套餐积分兑换</h2><p>使用商城共享余额兑换；积分价格为0时关闭该套餐的积分兑换。</p>{data.plans.filter(p=>p.slug!=="trial").map(p=><form className="copy-row" style={{marginTop:12}} key={p.id} onSubmit={e=>{e.preventDefault();void action({action:"set-plan-points",planId:p.id,pointsPrice:Number(planPoints[p.id]??p.points_price)});}}><strong>{p.name}</strong><input aria-label={p.name+"兑换积分"} type="number" min="0" max="1000000" value={planPoints[p.id]??p.points_price} onChange={e=>setPlanPoints(v=>({...v,[p.id]:e.target.value}))}/><button className="btn btn-outline" disabled={busy}>保存积分价格</button></form>)}</section>
+    <VpnPlanManagement/>
+
     <section className="panel table-panel"><div className="panel-head"><h2>节点启用状态</h2><span className="tag">需要先自行核验节点</span></div><div className="table-scroll"><table><thead><tr><th>名称</th><th>位置</th><th>连接地址</th><th>协议</th><th>操作</th></tr></thead><tbody>{data.nodes.map(n=><tr key={n.id}><td>{n.name}</td><td>{n.country}</td><td>{n.server}:{n.port}</td><td>{n.protocol}</td><td><button disabled={busy} className="small-button" onClick={()=>{if(window.confirm((n.enabled?"停用":"启用")+"节点 "+n.name+"？请先确认线路属于你且已通过测试。"))void action({action:"toggle-node",nodeId:n.id,enabled:!n.enabled});}}>{n.enabled?"停用":"启用"}</button></td></tr>)}</tbody></table>{!data.nodes.length&&<Empty>没有节点。订阅链接会返回“未配置线路”，不会伪造可用线路。</Empty>}</div></section>
     </>}</div>;
 }

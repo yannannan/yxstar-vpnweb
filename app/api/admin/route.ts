@@ -36,18 +36,14 @@ export async function POST(req:Request){
       await execute("UPDATE vpn_plans SET active=? WHERE slug='trial' AND is_trial=1",[b.enabled?1:0]);
     }else if(action==="create-plan"){
       const name=str(b.name,120),slug=str(b.slug,64);
-      const points=Number(b.pointsPrice||0),price=Number(b.priceCents),days=Number(b.durationDays),gib=Number(b.trafficGiB),devices=Number(b.deviceLimit);
-      if(!Number.isSafeInteger(points)||points<0||points>1000000||!name||!/^[a-z0-9-]{2,64}$/.test(slug)||!Number.isSafeInteger(price)||price<0||price>1e9||
+      const price=Number(b.priceCents),days=Number(b.durationDays),gib=Number(b.trafficGiB),devices=Number(b.deviceLimit);
+      if(!name||!/^[a-z0-9-]{2,64}$/.test(slug)||!Number.isSafeInteger(price)||price<0||price>1e9||
          !Number.isInteger(days)||days<1||days>1860||!Number.isInteger(gib)||gib<1||gib>100000||
          !Number.isInteger(devices)||devices<0||devices>50)throw new ApiError(400,"套餐参数无效");
       await execute("INSERT INTO vpn_plans(slug,name,price_cents,points_price,duration_days,traffic_bytes,device_limit,can_carry,description) VALUES(?,?,?,?,?,?,?,?,?)",
-        [slug,name,price,points,days,gib*1073741824,devices,b.canCarry?1:0,"后台创建套餐"]);
+        [slug,name,price,0,days,gib*1073741824,devices,b.canCarry?1:0,"后台创建套餐"]);
     }else if(action==="set-plan-points"){
-      const id=Number(b.planId),points=Number(b.pointsPrice);
-      if(!Number.isSafeInteger(id)||id<1||!Number.isSafeInteger(points)||points<0||points>1000000)throw new ApiError(400,"套餐积分价格无效");
-      const plan=await rows("SELECT id FROM vpn_plans WHERE id=? AND is_trial=0",[id]);
-      if(!plan[0])throw new ApiError(404,"套餐不存在");
-      await execute("UPDATE vpn_plans SET points_price=? WHERE id=? AND is_trial=0",[points,id]);
+      throw new ApiError(410,"VPN已停止积分兑换，请配置人民币收款码");
     }else if(action==="create-node"){
       const name=str(b.name,100),country=str(b.country,80),server=str(b.server,255),port=Number(b.port),protocol=str(b.protocol,10);
       if(!name||!country||!/^[a-zA-Z0-9.-]{1,253}$/.test(server)||!Number.isInteger(port)||port<1||port>65535||
@@ -59,7 +55,7 @@ export async function POST(req:Request){
       if(!Number.isSafeInteger(id)||id<1)throw new ApiError(400,"节点编号错误");
       await execute("UPDATE vpn_nodes SET enabled=? WHERE id=?",[enabled,id]);
     }else throw new ApiError(400,"不支持的管理操作");
-    await execute("INSERT INTO vpn_audit(actor_id,action,target_type,target_id) VALUES(?,?,?,?)",[admin.id,action,"admin",str(b.orderId||b.nodeId||b.planId||b.slug||(action==="toggle-trial"?"trial":""),120)]);
+    if(!["approve-order","reject-order"].includes(action))await execute("INSERT INTO vpn_audit(actor_id,action,target_type,target_id) VALUES(?,?,?,?)",[admin.id,action,"admin",str(b.orderId||b.nodeId||b.planId||b.slug||(action==="toggle-trial"?"trial":""),120)]);
     return NextResponse.json({ok:true},{headers:privateHeaders});
   }catch(e){
     if((e as {code?:string})?.code==="ER_DUP_ENTRY")return NextResponse.json({error:"编号或名称重复"},{status:409});

@@ -15,17 +15,17 @@ function text(node) { return typeof node === 'string' || typeof node === 'number
 const row = { id: 17, slug: 'existing', name: '现有套餐', price_cents: '1980', points_price: '60', duration_days: 31, traffic_bytes: '107374182400', device_limit: 3, can_carry: 1, description: '保留现有说明', internal_secret: 'not-public' };
 
 test('旧套餐未升级展示字段时保留原售价及权益，不泄露未知字段或自动推荐', () => {
-  const plan = publicPlan(row); assert.equal(plan.price_cents, 1980); assert.equal(plan.traffic_bytes, 100 * 1073741824); assert.equal(plan.points_price, 60); assert.equal(plan.original_price_cents, 0); assert.equal(plan.is_recommended, 0); assert.ok(!('internal_secret' in plan));
+  const plan = publicPlan(row); assert.equal(plan.price_cents, 1980); assert.equal(plan.traffic_bytes, 100 * 1073741824); assert.ok(!('points_price' in plan)); assert.equal(plan.original_price_cents, 0); assert.equal(plan.is_recommended, 0); assert.ok(!('internal_secret' in plan));
   const tree = SubscriptionPlanCard({ plan, disabled: false, busy: false, onBuy() {} }); assert.ok(text(tree).includes('现有套餐')); assert.ok(text(tree).includes('100.00 GiB')); assert.ok(text(tree).includes('3 台')); assert.ok(!text(tree).includes('推荐'));
 });
 
-test('原价、推荐、继承及积分兑换完全由后台数据决定，购买保持原有参数', () => {
-  const calls = [], plan = publicPlan({ ...row, original_price_cents: 2200, is_recommended: 1, can_carry: 0 });
+test('人民币售价、推荐及继承由后台决定，购买只传金额且没有积分入口', () => {
+  const calls = [], plan = {...publicPlan({ ...row, original_price_cents: 2200, is_recommended: 1, can_carry: 0 }),paymentReady:true};
   const tree = SubscriptionPlanCard({ plan, disabled: false, busy: false, onBuy: (...args) => calls.push(args) });
   assert.ok(text(tree).includes('推荐')); assert.ok(text(tree).includes('9.0折')); assert.ok(text(tree).includes('不支持'));
-  const buttons = children(tree).filter(node => node.type === 'button'); buttons[0].props.onClick(); buttons[1].props.onClick(); assert.deepEqual(calls, [[17, 'manual'], [17, 'points', 60]]);
+  const buttons = children(tree).filter(node => node.type === 'button'); buttons[0].props.onClick(); assert.deepEqual(calls, [[17, 1980]]); assert.equal(buttons.length, 1);
   const disabled = SubscriptionPlanCard({ plan, disabled: true, busy: true, onBuy() {} }); assert.ok(children(disabled).filter(node => node.type === 'button').every(node => node.props.disabled));
-  const cashOnly = SubscriptionPlanCard({ plan: { ...plan, points_price: 0 }, disabled: false, busy: false, onBuy() {} }); assert.equal(children(cashOnly).filter(node => node.type === 'button').length, 1);
+  const cashOnly = SubscriptionPlanCard({ plan: { ...plan, paymentReady: false }, disabled: false, busy: false, onBuy() {} }); assert.equal(children(cashOnly).filter(node => node.type === 'button').length, 1);
 });
 
 test('价格的小数位及二进制流量单位保持准确', () => {
