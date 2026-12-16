@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { LoginLink, requestLogin } from "./auth-modal";
 type Trial = { enabled: boolean; durationDays: number; trafficBytes: number };
 export function FreeTrial() {
   const [trial, setTrial] = useState<Trial | null>(null);
@@ -25,7 +26,7 @@ export function FreeTrial() {
     try {
       const response = await fetch("/api/trial", { method: "POST", credentials: "same-origin", signal: AbortSignal.timeout(15000) });
       const data = await response.json();
-      if (response.status === 401) setLoginRequired(true);
+      if (response.status === 401) { setLoginRequired(true); requestLogin(); }
       if (!response.ok) throw new Error(data.error || "领取失败，请稍后重试");
       window.location.assign("/dashboard");
     } catch (e) { setError(e instanceof Error ? e.message : "领取失败，请稍后重试"); }
@@ -38,7 +39,7 @@ export function FreeTrial() {
     <div className="trial-details"><div><strong>7天</strong><span>自领取时起计算</span></div><div><strong>{trial ? (trial.trafficBytes / 1073741824).toLocaleString() : "1"} GiB</strong><span>试用流量额度</span></div><div><strong>1次</strong><span>每个账号领取一次</span></div></div>
     {trial && !trial.enabled && <p>免费体验尚未开放，请留意开放状态，或先查看订阅套餐。</p>}
     {error && <div className="notice notice-error" role="alert">{error}</div>}
-    <div className="button-row">{loginRequired ? <Link className="btn btn-primary" href="/login">前往登录 / 注册 →</Link> : <button className="btn btn-primary" disabled={!trial?.enabled || busy} onClick={claim}>{busy ? "正在领取…" : "领取7天免费体验"}</button>}<Link className="btn btn-outline" href="/plans">查看订阅套餐</Link></div>
+    <div className="button-row">{loginRequired ? <LoginLink className="btn btn-primary">前往登录 / 注册 →</LoginLink> : <button className="btn btn-primary" disabled={!trial?.enabled || busy} onClick={claim}>{busy ? "正在领取…" : "领取7天免费体验"}</button>}<Link className="btn btn-outline" href="/plans">查看订阅套餐</Link></div>
     <p className="helper-text" style={{ marginTop: 22 }}>已有有效或排队中的订阅时，请先使用现有套餐。试用到期或流量用尽后结束，重复领取不会再次开通。</p>
   </section>;
 }

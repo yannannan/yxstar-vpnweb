@@ -223,3 +223,23 @@
 @media(prefers-reduced-motion:reduce){.downloads-admin{scroll-behavior:auto}}
  .auth-code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:stretch}.auth-form .auth-code-row input{min-width:0;width:100%;border-radius:11px 0 0 11px}.auth-form .auth-code-row .btn{width:auto;min-width:0;white-space:nowrap;padding:10px 14px;font-size:13px;border-left:0;border-radius:0 11px 11px 0}.auth-form .tiny{line-height:1.9;margin:22px 0 16px}.auth-form .tiny a{color:#276ff3;margin:0 4px}
 @media(max-width:480px){.auth-form .auth-code-row .btn{padding:10px;font-size:12px}}
+
+/* 全站登录弹窗：使用原生 dialog 保留当前页面，响应式居中、背景虚化。 */
+.vpn-auth-dialog{position:fixed;inset:0;margin:auto;padding:0;width:min(430px,calc(100% - 32px));max-width:none;max-height:calc(100dvh - 32px);border:1px solid #dbe6f3;border-radius:18px;background:#f7fbff;color:var(--ink);box-shadow:0 28px 85px #0e284e45;overflow:auto}
+.vpn-auth-dialog::backdrop{background:#102c4e80;backdrop-filter:blur(4px)}
+.vpn-auth-dialog-content{position:relative}
+.vpn-modal-close{position:absolute;top:13px;right:14px;z-index:1;width:34px;height:34px;display:grid;place-items:center;border:0;background:transparent;color:#61738c;border-radius:8px;font-size:25px;line-height:1}
+.vpn-modal-close:hover,.vpn-modal-close:focus-visible{background:#e6effa;color:#17385f}
+.vpn-auth-dialog .vpn-modal-form{max-width:none;padding:32px 34px 26px}
+.vpn-modal-heading{text-align:center;margin:0 0 18px}
+.vpn-modal-heading .brand-icon{display:inline-grid;place-items:center;width:40px;height:40px;margin:0 auto 5px}
+.vpn-modal-heading h2{font-size:25px;font-weight:700;margin:12px 0 5px}
+.vpn-modal-heading p{font-size:13px;color:#6c829d;margin:0}
+.vpn-modal-form .admin-form label{margin:13px 0;gap:7px}
+.vpn-phone-row{display:flex;align-items:center;gap:0;border:1px solid #d5e2f1;border-radius:11px;background:#fbfdff;overflow:hidden}
+.vpn-phone-row>span{padding:0 12px;color:#415873;font-weight:700;border-right:1px solid #d5e2f1}
+.vpn-modal-form .vpn-phone-row input{border:0;border-radius:0;background:transparent;flex:1}
+.vpn-phone-row:focus-within{border-color:#4a8af1;box-shadow:0 0 0 3px #dfefff}
+.vpn-modal-form .vpn-phone-row input:focus{box-shadow:none}
+.vpn-modal-form .tiny{color:#71849e;font-size:11px;margin:18px 0 0}
+@media(max-width:480px){.vpn-auth-dialog .vpn-modal-form{padding:27px 20px 22px}.vpn-modal-heading h2{font-size:22px}}

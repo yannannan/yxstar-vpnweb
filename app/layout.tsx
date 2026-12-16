@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { AuthModalProvider, LoginLink } from "@/components/auth-modal";
 export const metadata: Metadata = {
   title: { default: "畅游VPN · 稳定加速，多终端连接", template: "%s | 畅游VPN" },
   description: "畅游VPN：免费试用7天，一个账号，多个终端使用。支持 Windows、macOS、Linux、Android 与 iOS，多国家网络通道自由选择。",
   robots: { index: true, follow: true }
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="zh-CN"><body><div className="site-shell">
+  return <html lang="zh-CN"><body><AuthModalProvider><div className="site-shell">
     <header className="site-header"><div className="container nav-inner">
       <Link href="/" className="brand" aria-label="畅游 VPN 首页"><span className="brand-icon" aria-hidden="true">✦</span><span>畅游{" "}<span className="brand-accent">VPN</span><small>CHANGYOU VPN</small></span></Link>
       <nav className="nav-links" aria-label="主导航"><Link href="/">首页</Link><a href="https://www.yxstar.shop" target="_blank" rel="noopener noreferrer">宇星脉通</a><Link href="/free">免费7天试用</Link><Link href="/plans">订阅套餐</Link><Link href="/docs">使用教程</Link></nav>
-      <div className="nav-actions"><Link className="nav-account" href="/dashboard">个人中心</Link><Link className="nav-cta" href="/login">登录/注册 <span aria-hidden="true">↗</span></Link></div>
+      <div className="nav-actions"><Link className="nav-account" href="/dashboard">个人中心</Link><LoginLink className="nav-cta">登录/注册 <span aria-hidden="true">↗</span></LoginLink></div>
     </div></header>
     {children}
     <footer className="site-footer"><div className="container foot-grid">
@@ -20,5 +21,5 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <div><strong>帮助支持</strong><Link href="/docs">使用教程</Link><Link href="/terms">服务条款</Link><Link href="/privacy">隐私政策</Link></div>
       <div><strong><a className="footer-account-link" href="https://www.yxstar.shop" target="_blank" rel="noopener noreferrer">宇星脉通账户</a></strong><p>共用宇星商城账户与积分展示，VPN套餐独立按人民币付款。</p><Link href="/docs#shared-points">查看账户与付款说明 →</Link></div>
     </div><div className="container copyright">© 2026 畅游VPN · Changyou VPN</div></footer>
-  </div></body></html>;
+  </div></AuthModalProvider></body></html>;
 }
