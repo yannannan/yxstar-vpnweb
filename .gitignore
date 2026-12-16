@@ -9,3 +9,4 @@ dist/
 *.pid
 .DS_Store
 coverage/
+*.tsbuildinfo

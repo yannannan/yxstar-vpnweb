@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TutorialDownloads } from './tutorial-downloads';
 import { tutorialClients, tutorialHref, type TutorialClientId, type TutorialPlatform } from "@/lib/tutorials";
 
 type GuideStep = { title: string; text: string };
@@ -17,23 +18,23 @@ function guideFor(platform: TutorialPlatform, client: TutorialClientId): Guide {
   const mobile = platform.id === "android" || platform.id === "ios";
   if (client === "clash") {
     const android = platform.id === "android";
-    const install = android ? "从 Clash Meta for Android 官方发布页选择适合设备的 APK，按系统提示安装并打开。" : platform.id === "macos" ? "从 Clash Verge Rev 官方发布页选择 DMG：Apple 芯片对应 aarch64，Intel 芯片对应 x64。打开安装包，将客户端放入应用程序。" : platform.id === "ubuntu" ? "从 Clash Verge Rev 官方发布页选择适合处理器架构的 DEB 安装包，使用 Ubuntu 的软件安装器安装；依赖要求以发布页为准。" : "从 Clash Verge Rev 官方发布页选择 Windows 安装包，核对 x64 或 ARM64 架构，按安装向导完成安装。";
+    const install = android ? "点击上方对应架构的 APK 下载按钮，按系统提示安装并打开。" : platform.id === "macos" ? "点击上方对应芯片的 DMG 下载按钮：Apple 芯片对应 aarch64，Intel 芯片对应 x64。打开安装包，将客户端放入应用程序。" : platform.id === "ubuntu" ? "点击上方适合处理器架构的 DEB 下载按钮，使用 Ubuntu 的软件安装器安装；依赖要求以发布页为准。" : "点击上方 Windows 安装包下载按钮，核对 x64 或 ARM64 架构，按安装向导完成安装。";
     return {
       title: android ? "Clash Meta for Android" : "Clash Verge Rev", intro: "使用 Clash 格式订阅管理通道，更新配置后即可查看套餐提供的节点。", status: "Clash 订阅",
       steps: [{ title: "下载并安装客户端", text: install }, subscriptionStep,
         { title: "导入订阅", text: android ? "打开客户端的配置页面，新建 URL 配置，粘贴订阅地址并保存。更新配置后将其设为当前配置。" : "进入客户端的订阅页面，将订阅地址粘贴到输入框并导入，下载完成后选中这份配置。" },
         { title: "连接并切换通道", text: android ? "启动连接，按 Android 系统提示授权 VPN；在代理页面选择套餐中的可用通道。停止使用时关闭连接。" : "开启客户端的系统代理，在代理页面选择 AutoSelect 分组中的可用通道。需要切换时重新选择节点；停止使用时关闭系统代理。" }],
-      sources: [{ label: "官方下载", href: android ? releases.androidClash : releases.clash }, { label: "项目说明", href: android ? "https://github.com/MetaCubeX/ClashMetaForAndroid" : "https://github.com/clash-verge-rev/clash-verge-rev" }],
+      sources: [{ label: "官方发布记录", href: android ? releases.androidClash : releases.clash }, { label: "项目说明", href: android ? "https://github.com/MetaCubeX/ClashMetaForAndroid" : "https://github.com/clash-verge-rev/clash-verge-rev" }],
     };
   }
   if (client === "hiddify") {
-    const install = platform.id === "macos" ? "在官方安装指南中选择 macOS 版本，按 Apple 芯片或 Intel 芯片下载并安装。" : platform.id === "ubuntu" ? "在官方安装指南中选择 Debian / Ubuntu 对应的 DEB 包，核对 x64 或 ARM64 架构后安装并打开。" : mobile ? "从官方安装指南进入 Android 下载入口，选择适合手机的版本并按系统提示安装。" : "从官方安装指南选择 Windows 版本，核对设备架构并完成安装。";
+    const install = platform.id === "macos" ? "点击上方 macOS 安装包下载按钮，按 Apple 芯片或 Intel 芯片下载并安装。" : platform.id === "ubuntu" ? "点击上方 Ubuntu 对应的 DEB 下载按钮，核对 x64 或 ARM64 架构后安装并打开。" : mobile ? "点击上方 Android APK 下载按钮，选择适合手机的版本并按系统提示安装。" : "点击上方 Windows 下载按钮，核对设备架构并完成安装。";
     return {
       title: "Hiddify", intro: "通过订阅地址添加配置，在客户端内选择通道和建立连接。", status: "Clash 订阅",
       steps: [{ title: "安装并打开 Hiddify", text: install }, subscriptionStep,
         { title: "添加订阅配置", text: "点击首页的“＋”，从剪贴板添加订阅；也可选择手动添加，将完整地址粘贴到 URL 中，保存后选中配置。" },
         { title: "连接与切换", text: mobile ? "点击连接按钮，按系统提示授权 VPN。进入代理列表切换可用通道，订阅变化后更新配置。" : "在客户端选择系统代理模式并连接，在代理列表选择可用通道。若使用 VPN 模式，按官方桌面指南完成所需服务配置。" }],
-      sources: [{ label: "官方安装指南", href: releases.hiddifyInstall }, { label: "官方使用说明", href: releases.hiddifyGuide }, { label: "官方下载", href: releases.hiddify }],
+      sources: [{ label: "官方安装指南", href: releases.hiddifyInstall }, { label: "官方使用说明", href: releases.hiddifyGuide }, { label: "官方发布记录", href: releases.hiddify }],
     };
   }
   if (client === "karing") return {
@@ -101,8 +102,7 @@ export function ClientGuides({ platform, client }: { platform: TutorialPlatform;
   const guide = guideFor(platform, client);
   const alternative = platform.id === "ios" ? "karing" : "clash";
   return <article className="tutorial-paper" id="clients" aria-labelledby="tutorial-title">
-    <div className="tutorial-client-heading"><TutorialClientMark client={client} /><div><span className="tutorial-status">{guide.status}</span><h2 id="tutorial-title">{guide.title}</h2></div></div>
-    <p className="tutorial-intro">{guide.intro}</p>
+    <div className="tutorial-client-top"><div><div className="tutorial-client-heading"><TutorialClientMark client={client} /><div><span className="tutorial-status">{guide.status}</span><h2 id="tutorial-title">{guide.title}</h2></div></div><p className="tutorial-intro">{guide.intro}</p></div><TutorialDownloads key={platform.id + client} platform={platform.id} client={client}/></div>
     {guide.note && <div className="tutorial-compatibility"><strong>连接前请确认</strong><p>{guide.note}</p><Link href={tutorialHref(platform.id, alternative)}>查看{tutorialClients[alternative].name}教程 →</Link></div>}
     <ol className="tutorial-instructions">{guide.steps.map((step, index) => <li key={step.title}><span className="tutorial-step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></li>)}</ol>
     <div className="tutorial-actions"><Link className="btn btn-primary" href={client === "apple-id" ? tutorialHref("ios", "karing") : "/dashboard"}>{client === "apple-id" ? "查看 Karing 教程" : "前往个人中心"}<span aria-hidden="true">→</span></Link><Link className="btn btn-outline" href={tutorialHref(platform.id)}>返回{platform.name}教程</Link></div>

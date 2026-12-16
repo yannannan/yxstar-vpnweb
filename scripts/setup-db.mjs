@@ -13,5 +13,6 @@ try {
  await c.query(readFileSync(new URL('../sql/004_seven_day_trial.sql',import.meta.url),'utf8'));
  await c.query(readFileSync(new URL('../sql/005_plan_display_fields.sql',import.meta.url),'utf8'));
  await c.query(readFileSync(new URL('../sql/007_cash_checkout.sql',import.meta.url),'utf8'));
+ await c.query(readFileSync(new URL('../sql/008_local_auth_downloads.sql',import.meta.url),'utf8'));
  console.log("共享用户与只读积分显示、VPN现金业务表已就绪；未重置已有用户或积分余额。");
 } finally {await c.end();}

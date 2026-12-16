@@ -1,19 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync,existsSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import ts from 'typescript';
-const require=createRequire(import.meta.url),mall=process.env.YXSHOP_SOURCE_PATH?pathToFileURL(process.env.YXSHOP_SOURCE_PATH.replace(/[\\/]?$/, '/')):new URL('../../yxshop/yxshopdev/',import.meta.url);
-const hasMall=existsSync(new URL('lib/points-service.ts',mall));
+const require=createRequire(import.meta.url);
 function load(url,mocks={},env={},globals={}){
   const exports={};
   vm.runInNewContext(ts.transpileModule(readFileSync(url,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,{exports,Buffer,URL,URLSearchParams,AbortSignal,Request,Response,console,process:{env},...globals,require:name=>name in mocks?mocks[name]:require(name)});
   return exports;
 }
-const local=name=>new URL('../'+name,import.meta.url),mallFile=name=>new URL(name,mall);
+const local=name=>new URL('../'+name,import.meta.url);
 function fixture(balance=100){
   const sql=new DatabaseSync(':memory:');
   sql.exec(`CREATE TABLE users(id INTEGER PRIMARY KEY,phone TEXT,email TEXT,status TEXT,permission_type TEXT);INSERT INTO users VALUES(1,'13800000000','a@example.com','active','10001'),(2,'13900000000','b@example.com','active','10002');
@@ -46,10 +44,9 @@ function fixture(balance=100){
   const subscriptions=load(local('lib/subscriptions.ts'),{'./db':db,'./rules':rules});
   const orders=load(local('lib/orders.ts'),{'./db':db,'./http':http,'./rules':rules,'./subscriptions':subscriptions,'./mall-points':points});
   const runtime={env:{DB:{prepare,transaction:tx}}};
-  const mallPoints=hasMall?load(mallFile('lib/points-service.ts'),{'@/db/mysql-runtime':runtime,'@/db/setup':{},'./points':load(mallFile('lib/points.ts'))}):null;
   const auth={requireUser:async()=>({id:1,phone:'13800000000'})};
   const pointsRoute=load(local('app/api/points/route.ts'),{'@/lib/auth':auth,'@/lib/db':db,'@/lib/mall-points':points,'@/lib/http':http},{MALL_ORIGIN:'https://mall.example.com'});
-  return {sql,query,execute,db,http,rules,points,orders,mallPoints,runtime,pointsRoute};
+  return {sql,query,execute,db,http,rules,points,orders,runtime,pointsRoute};
 }
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222';
 test('VPN显示与商城相同积分，但查询不创建钱包、不赠送或扣减积分',async()=>{
@@ -61,17 +58,6 @@ test('旧VPN积分充值POST明确停止，任何请求都不会写积分或商�
   const response=await route.POST(new Request('https://vpn.example.com/api/points',{method:'POST',headers:{origin:'https://vpn.example.com'},body:'{}'}));assert.equal(response.status,410);assert.equal(await f.points.pointsBalance(1),100);assert.equal(f.query('SELECT * FROM points_ledger').length,0);assert.equal(f.query('SELECT * FROM orders').length,2);
 });
 
-test('独立域名单点登录校验回调白名单、PKCE、有效期和一次性消费',{skip:!hasMall},async()=>{
-  const f=fixture(),crypto=await import(new URL('lib/sso-crypto.mjs',mall));
-  const env={SSO_VPN_CLIENT_ID:'yxstar-vpn',SSO_VPN_CLIENT_SECRET:'test-secret-'.repeat(4),SSO_VPN_REDIRECT_URI:'https://vpn.example.com/api/auth/sso/callback'};
-  const service=load(mallFile('lib/sso-service.ts'),{'@/db/mysql-runtime':f.runtime,'@/db/setup':{getVerifiedSessionPhone:()=> '13800000000'},'./sso-crypto.mjs':crypto},env);
-  const verifier=crypto.randomToken(),state=crypto.randomToken(),params=new URLSearchParams({client_id:'yxstar-vpn',redirect_uri:env.SSO_VPN_REDIRECT_URI,state,code_challenge:crypto.challenge(verifier),code_challenge_method:'S256'});
-  const target=new URL(await service.authorizeVpn(new Request('https://mall.example.com/sso/authorize?'+params)));assert.equal(target.origin,'https://vpn.example.com');assert.equal(target.searchParams.get('state'),state);
-  const exchange=(v=verifier)=>service.exchangeVpn(new Request('https://mall.example.com/api/sso/token',{method:'POST',headers:{'Content-Type':'application/json','x-sso-client-secret':env.SSO_VPN_CLIENT_SECRET},body:JSON.stringify({client_id:'yxstar-vpn',redirect_uri:env.SSO_VPN_REDIRECT_URI,code:target.searchParams.get('code'),code_verifier:v})}));
-  assert.equal((await exchange(crypto.randomToken())).status,400);assert.equal((await exchange()).status,200);assert.equal((await exchange()).status,400);
-  params.set('redirect_uri','https://attacker.example.com/callback');await assert.rejects(service.authorizeVpn(new Request('https://mall.example.com/sso/authorize?'+params)));
-});
-
 test('VPN会话拒绝旧裸用户ID和损坏Cookie，权限读取商城当前状态',async()=>{
   let reads=0;
   const auth=load(local('lib/shared-auth.ts'),{'./db':{rows:async sql=>{reads++;assert.match(sql,/JOIN users/);assert.match(sql,/u.status='active'/);return []; }},'./http':load(local('lib/http.ts'))});
@@ -79,50 +65,6 @@ test('VPN会话拒绝旧裸用户ID和损坏Cookie，权限读取商城当前状
   assert.equal(reads,0);
   assert.equal(await auth.sessionUser(new Request('http://vpn',{headers:{cookie:'yx_vpn_session='+'a'.repeat(43)}})),null);
   assert.equal(reads,1);
-});
-
-test('VPN回调状态不匹配时不交换授权码、不建立登录态，并清除临时Cookie',async()=>{
-  const next=require('next/server');let fetched=0;
-  const route=load(local('app/api/auth/sso/callback/route.ts'),{'@/lib/sso':{ssoConfig:()=>({app:'https://vpn.example.com'}),equal:(a,b)=>a===b},'@/lib/auth':{issueSession:()=>{throw Error('must not issue session');}},'@/lib/db':{}},{},{fetch:()=>{fetched++;throw Error('must not exchange');}});
-  const request=new next.NextRequest('https://vpn.example.com/api/auth/sso/callback?code='+'a'.repeat(43)+'&state=wrong',{headers:{cookie:'vpn_sso_flow='+encodeURIComponent(JSON.stringify({state:'right',verifier:'a'.repeat(43)}))}});
-  const response=await route.GET(request);assert.match(response.headers.get('location'),/\/login\?error=sso$/);assert.equal(fetched,0);assert.match(response.headers.get('set-cookie'),/Max-Age=0/);
-});
-
-test('SSO过期授权码、错误客户端密钥和已停用用户均不发放身份',{skip:!hasMall},async()=>{
-  const f=fixture(),crypto=await import(new URL('lib/sso-crypto.mjs',mall));
-  const env={SSO_VPN_CLIENT_ID:'yxstar-vpn',SSO_VPN_CLIENT_SECRET:'test-secret-'.repeat(4),SSO_VPN_REDIRECT_URI:'https://vpn.example.com/api/auth/sso/callback'};
-  const service=load(mallFile('lib/sso-service.ts'),{'@/db/mysql-runtime':f.runtime,'@/db/setup':{getVerifiedSessionPhone:()=> '13800000000'},'./sso-crypto.mjs':crypto},env);
-  const code=crypto.randomToken(),verifier=crypto.randomToken();
-  f.execute('INSERT INTO yxshop_sso_codes VALUES(?,?,?,?,?,?,?,NULL)',[crypto.digest(code),1,'yxstar-vpn',env.SSO_VPN_REDIRECT_URI,crypto.challenge(verifier),'2000-01-01T00:00:00Z','now']);
-  const req=secret=>new Request('https://mall/api/sso/token',{method:'POST',headers:{'content-type':'application/json','x-sso-client-secret':secret},body:JSON.stringify({client_id:'yxstar-vpn',redirect_uri:env.SSO_VPN_REDIRECT_URI,code,code_verifier:verifier})});
-  assert.equal((await service.exchangeVpn(req('wrong'))).status,401);
-  assert.equal((await service.exchangeVpn(req(env.SSO_VPN_CLIENT_SECRET))).status,400);
-  f.execute('UPDATE yxshop_sso_codes SET expires_at=?',[new Date(Date.now()+90000).toISOString()]);f.execute("UPDATE users SET status='disabled' WHERE id=1");
-  assert.equal((await service.exchangeVpn(req(env.SSO_VPN_CLIENT_SECRET))).status,400);
-});
-
-test('从VPN发起、商城授权、回调到VPN后识别同一用户，退出后会话失效',{skip:!hasMall},async()=>{
-  const f=fixture(),next=require('next/server'),crypto=await import(new URL('lib/sso-crypto.mjs',mall));
-  f.sql.function('UTC_TIMESTAMP',_precision=>new Date().toISOString().slice(0,23).replace('T',' '));
-  const secret='local-integration-'.repeat(3),env={APP_ORIGIN:'https://vpn.example.com',MALL_ORIGIN:'https://mall.example.com',MALL_SSO_CLIENT_SECRET:secret};
-  const service=load(mallFile('lib/sso-service.ts'),{'@/db/mysql-runtime':f.runtime,'@/db/setup':{getVerifiedSessionPhone:()=> '13800000000'},'./sso-crypto.mjs':crypto},{SSO_VPN_CLIENT_SECRET:secret,SSO_VPN_REDIRECT_URI:env.APP_ORIGIN+'/api/auth/sso/callback'});
-  const sso=load(local('lib/sso.ts'),{},env),auth=load(local('lib/shared-auth.ts'),{'./db':f.db,'./http':f.http},env);
-  const start=load(local('app/api/auth/sso/start/route.ts'),{'@/lib/sso':sso},env);
-  const started=await start.GET(new Request(env.APP_ORIGIN+'/api/auth/sso/start'));
-  const callbackUrl=await service.authorizeVpn(new Request(started.headers.get('location')));
-  const callback=load(local('app/api/auth/sso/callback/route.ts'),{'@/lib/sso':sso,'@/lib/auth':auth,'@/lib/db':f.db},env,{fetch:async(url,options)=>{assert.equal(url,env.MALL_ORIGIN+'/api/sso/token');return service.exchangeVpn(new Request(url,options));}});
-  const returned=await callback.GET(new next.NextRequest(callbackUrl,{headers:{cookie:'vpn_sso_flow='+encodeURIComponent(started.cookies.get('vpn_sso_flow').value)}}));
-  assert.equal(returned.headers.get('location'),env.APP_ORIGIN+'/dashboard');
-  const token=returned.cookies.get('yx_vpn_session').value,request=new Request(env.APP_ORIGIN+'/dashboard',{headers:{cookie:'yx_vpn_session='+token}});
-  assert.equal((await auth.requireUser(request)).id,1);
-  await auth.dropSession(new next.NextResponse(),request);await assert.rejects(auth.requireUser(request));
-});
-
-test('商城生产短信失败不得回退演示码供单点登录使用',{skip:!hasMall},async()=>{
-  let saved=false;
-  const route=load(mallFile('app/api/auth/send-code/route.ts'),{'@/db/mysql-runtime':{env:{DB:{prepare(){return{bind(){return this;},async first(){return null;},async run(){saved=true;}};}}}},'../../../../db/setup':{ensureDatabase:async()=>{}}},{NODE_ENV:'production'},{fetch:async()=>{throw Error('offline SMS');},console:{error(){},warn(){}}});
-  const response=await route.POST(new Request('https://mall/api/auth/send-code',{method:'POST',body:JSON.stringify({phone:'13800000000'})}));
-  assert.equal(response.status,503);assert.equal(saved,false);assert.equal((await response.json()).demoCode,undefined);
 });
 
 

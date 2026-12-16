@@ -5,6 +5,8 @@ import { SubscriptionPlanCard } from "@/components/subscription-plan-card";
 import type { Plan } from "@/lib/plans";
 import { CashCheckout } from "./cash-checkout";
 import { VpnPlanManagement } from "./admin-vpn-plan-management";
+import { PhoneAuthForm } from './phone-auth-form';
+import { AdminDownloads } from './admin-downloads';
 
 type Order = {id:string;amount_cents:number;status:string;created_at:string;paid_at?:string;plan_name:string;email?:string;phone?:string;receipt_reference?:string};
 type Subscription = {id:number;status:string;base_bytes:number;inherited_bytes:number;used_bytes:number;starts_at:string|null;expires_at:string|null;plan_name:string};
@@ -52,9 +54,7 @@ export function PlansView(){
 }
 
 export function AuthView({mode}:{mode:"login"|"register"}){
-  const [ref,setRef]=useState(""),[failed,setFailed]=useState(false);
-  useEffect(()=>{const timer=window.setTimeout(()=>{const p=new URLSearchParams(window.location.search);setRef(p.get("ref")||"");setFailed(p.get("error")==="sso");},0);return()=>window.clearTimeout(timer);},[]);
-  return <div className="auth-wrap"><div className="auth-art"><span className="section-kicker">YXSTAR ACCOUNT</span><h1>一个账户，<br/>两站共享积分。</h1><p>使用宇星商城手机号账户登录 VPN，并显示商城积分；VPN套餐按人民币独立付款。</p></div><section className="auth-form panel"><h2>{mode==="register"?"开通宇星账户":"登录畅游VPN"}</h2><p>前往宇星商城完成手机号验证，随后自动返回 VPN。已有商城账户可直接使用。</p><Notice message={failed?"登录授权未完成，请重新发起登录；若持续失败，请联系管理员检查配置。":""} error/><a className="btn btn-primary wide" href={"/api/auth/sso/start"+(ref?"?ref="+encodeURIComponent(ref):"")}>通过宇星商城登录 / 注册 →</a><p className="tiny">两站使用独立域名；本页通过单点登录确认身份，不接收商城密码或短信验证码。</p></section></div>;
+  return <PhoneAuthForm mode={mode}/>;
 }
 
 export function DashboardView(){
@@ -144,6 +144,7 @@ export function AdminView(){
       <button className="btn btn-primary" disabled={busy}>保存为停用节点</button>
     </form></section></div>
     <VpnPlanManagement/>
+    <AdminDownloads/>
 
     <section className="panel table-panel"><div className="panel-head"><h2>节点启用状态</h2><span className="tag">需要先自行核验节点</span></div><div className="table-scroll"><table><thead><tr><th>名称</th><th>位置</th><th>连接地址</th><th>协议</th><th>操作</th></tr></thead><tbody>{data.nodes.map(n=><tr key={n.id}><td>{n.name}</td><td>{n.country}</td><td>{n.server}:{n.port}</td><td>{n.protocol}</td><td><button disabled={busy} className="small-button" onClick={()=>{if(window.confirm((n.enabled?"停用":"启用")+"节点 "+n.name+"？请先确认线路属于你且已通过测试。"))void action({action:"toggle-node",nodeId:n.id,enabled:!n.enabled});}}>{n.enabled?"停用":"启用"}</button></td></tr>)}</tbody></table>{!data.nodes.length&&<Empty>没有节点。订阅链接会返回“未配置线路”，不会伪造可用线路。</Empty>}</div></section>
     </>}</div>;

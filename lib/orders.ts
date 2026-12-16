@@ -5,7 +5,7 @@ import { syncUser } from "./subscriptions";
 type Plan = {id:number; price_cents:number; duration_days:number; traffic_bytes:number; can_carry:number; active:number; is_trial:number };
 type Order = {id:string;user_id:number;plan_id:number;amount_cents:number;status:string};
 async function lockUser(c:DbConnection,id:number) {
-  // Explicit separate locks keep the shared users row first, including SSO.
+  // Explicit separate locks keep the shared users row first, including local authentication.
   const u=await rows<{id:number}>("SELECT id FROM users WHERE id=? AND status='active' FOR UPDATE",[id],c);
   if (!u[0]) throw new ApiError(404,"用户不存在");
   const profiles=await rows<{referred_by:number|null}>("SELECT referred_by FROM vpn_user_profiles WHERE user_id=? FOR UPDATE",[id],c);

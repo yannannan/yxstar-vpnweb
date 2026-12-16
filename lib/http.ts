@@ -26,7 +26,7 @@ export function str(value: unknown, max = 200): string {
 export function respondError(error: unknown): NextResponse {
   if (error instanceof ApiError) return NextResponse.json({ error: error.message }, { status: error.status });
   const code = (error as {code?:string})?.code || "INTERNAL_ERROR";
-  if(code==="ER_NO_SUCH_TABLE"||code==="ER_BAD_FIELD_ERROR")return NextResponse.json({error:"请先执行 sql/007_cash_checkout.sql 初始化VPN现金收款。"},{status:503});
+  if(code==="ER_NO_SUCH_TABLE"||code==="ER_BAD_FIELD_ERROR")return NextResponse.json({error:"数据库结构未更新：请按 README 执行增量 SQL（现金收款007、本站登录与下载008）。"},{status:503});
   console.error("api failure", code);
   return NextResponse.json({ error: "服务器暂不可用，请稍后重试" }, { status: 500 });
 }

@@ -1,0 +1,21 @@
+"use client";
+import { useEffect, useState } from 'react';
+import type { ClientDownload } from '@/lib/client-downloads';
+
+export function TutorialDownloads({ platform, client }: { platform: string; client: string }) {
+  const [state, setState] = useState<{ downloads: ClientDownload[]; error?: string } | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/api/downloads?platform=${platform}&client=${client}`, { cache: 'no-store', signal: controller.signal })
+      .then(async response => { const result = await response.json(); if (!response.ok) throw new Error('下载配置暂不可用，请联系管理员'); return result; })
+      .then(result => setState(result)).catch(error => { if (!controller.signal.aborted) setState({ downloads: [], error: error.message }); });
+    return () => controller.abort();
+  }, [platform, client]);
+  return <aside className="tutorial-downloads" aria-label="软件下载" aria-live="polite">
+    <span className="download-kicker">DOWNLOAD CLIENT</span><h3>下载对应客户端</h3>
+    {!state ? <p>正在读取下载地址…</p> : state.error ? <p role="status">{state.error}</p> : state.downloads.length ? <>
+      <div className="download-buttons">{state.downloads.map(item => <a className="btn btn-primary" href={item.url} key={item.id} download={item.kind === 'installer' || undefined} rel="noreferrer" target={item.kind === 'store' ? '_blank' : undefined}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>{item.label}</a>)}</div>
+      <p>{state.downloads.map(item => `${item.architecture}${item.version ? ' · '+item.version : ''}`).join(' / ')}<br/>{platform === 'ios' ? 'iPhone / iPad 通过 App Store 安装。' : '选择适合设备架构的安装包，点击直接下载。'}</p>
+    </> : <p>{client === 'pptp' ? 'PPTP 是系统连接协议，没有通用客户端安装包。适用条件见下方教程。' : client === 'apple-id' ? 'Apple 账户无需下载软件。安装 VPN 客户端请查看 Karing 教程。' : '下载地址待管理员配置。'}{client === 'anyconnect' && ' Cisco 安装包可能需要企业授权，请联系网关管理员。'}</p>}
+  </aside>;
+}
