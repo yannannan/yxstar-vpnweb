@@ -35,7 +35,7 @@ export function FreeTrial() {
   return <section className="panel narrow trial-panel">
     <span className="tag">{trial ? trial.enabled ? "开放领取" : "暂未开放" : error ? "服务暂不可用" : "正在读取试用状态"}</span>
     <h2 style={{ marginTop: 20 }}>7天免费体验</h2>
-    <p>使用宇星商城账户登录，每个账号可领取一次。领取后前往个人中心获取订阅地址，并导入适合设备的客户端。</p>
+    <p>畅游 VPN 与宇星脉通数字服务中心账号互通，已有账号可直接登录，每个账号可领取一次。领取后前往个人中心获取订阅地址，并导入适合设备的客户端。</p>
     <div className="trial-details"><div><strong>7天</strong><span>自领取时起计算</span></div><div><strong>{trial ? (trial.trafficBytes / 1073741824).toLocaleString() : "1"} GiB</strong><span>试用流量额度</span></div><div><strong>1次</strong><span>每个账号领取一次</span></div></div>
     {trial && !trial.enabled && <p>免费体验尚未开放，请留意开放状态，或先查看订阅套餐。</p>}
     {error && <div className="notice notice-error" role="alert">{error}</div>}

@@ -9,7 +9,7 @@ export function SubscriptionPlanCard({ plan, disabled, busy, onBuy }: Props) {
   return <article className={'subscription-card' + (recommended ? ' is-recommended' : '')}>
     {recommended && <span className="subscription-recommend">推荐</span>}
     <header><h2>{plan.name}</h2><p>{plan.duration_days} 天使用期</p></header>
-    <div className="subscription-price" aria-label={'售价人民币' + (Number(plan.price_cents) / 100).toFixed(2) + '元'}><span>¥</span><strong>{whole}</strong><span>.{decimal}</span></div>
+    <div className="subscription-price" aria-label={'套餐售价' + (Number(plan.price_cents) / 100).toFixed(2) + '元'}><span>¥</span><strong>{whole}</strong><span>.{decimal}</span></div>
     <p className="subscription-price-note">{original > Number(plan.price_cents) ? <>原价 <del>¥{(original / 100).toFixed(2)}</del><span>{Number(plan.price_cents) === 0 ? '免费' : (Number(plan.price_cents) / original * 10).toFixed(1) + '折'}</span></> : '按套餐周期计费'}</p>
     <dl className="subscription-facts">
       <div><dt>可用流量</dt><dd>{planTraffic(plan.traffic_bytes)}</dd></div>

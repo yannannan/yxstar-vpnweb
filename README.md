@@ -28,7 +28,7 @@ VPN运营后台 `/admin` 提供现金订单核验及每个正式套餐的微信/
 
 7天试用继续受服务端 `ENABLE_FREE_TRIAL=true` 和VPN后台试用开关共同控制，默认关闭。已有库执行004，保留已领取资格及原流量配置；每账户一次，默认1GiB，流量用尽会提前结束。
 
-教程支持Windows、macOS、iOS/iPadOS、Android、Ubuntu及客户端子菜单，旧共享积分锚点 `#shared-points` 保留为当前账户与付款说明。Clash Verge猫图标、Hiddify图标和国旗为本地资源，来源及许可见 `public/ASSET_SOURCES.md`。实际协议和节点以后台已配置、已授权节点为准；设备额度是声明值，当前没有设备并发强制限制，流量按套餐总量使用，不按月重置。
+教程支持Windows、macOS、iOS/iPadOS、Android、Ubuntu及客户端子菜单，旧共享积分锚点 `#shared-points` 保留为宇星脉通数字服务中心账号互通宣传区；门户宣传突出双向账号互通，不使用人民币付款宣传文案，计费及支付规则不变。Clash Verge猫图标、Hiddify图标和国旗为本地资源，来源及许可见 `public/ASSET_SOURCES.md`。实际协议和节点以后台已配置、已授权节点为准；设备额度是声明值，当前没有设备并发强制限制，流量按套餐总量使用，不按月重置。
 
 验证命令：`npm test`、`npm run typecheck`、`npm run build`。测试使用隔离内存数据库验证本站短信认证、只读积分、现金订单、收款配置、幂等及回滚，不代表业务数据库SQL已执行或收款已实际到账。
 

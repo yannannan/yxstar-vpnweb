@@ -49,7 +49,7 @@ function guideFor(platform: TutorialPlatform, client: TutorialClientId): Guide {
     note: "当前套餐提供 Clash 格式订阅，未提供 AnyConnect 网关。请使用本系统的 Clash、Hiddify 或 Karing 教程；Clash 订阅地址不能直接作为 AnyConnect 服务器地址。",
     steps: [{ title: "先确认服务类型", text: "只有另行获得 AnyConnect 网关、认证方式和账号的用户，才能按对应服务方的说明建立连接。" },
       { title: "获取对应客户端", text: "在 " + platform.name + " 设备上，通过 Cisco 官方入口或网关管理员提供的渠道安装兼容版本。" },
-      { title: "添加网关并认证", text: "在客户端中新建连接，填写管理员提供的网关地址，按照该网关要求完成认证。本站商城账号和订阅 URL 不能替代网关凭据。" }],
+      { title: "添加网关并认证", text: "在客户端中新建连接，填写管理员提供的网关地址，按照该网关要求完成认证。畅游 VPN 账号和订阅 URL 不能替代网关凭据。" }],
     sources: [{ label: "Cisco 官方说明", href: "https://www.cisco.com/site/us/en/products/security/secure-client/index.html" }],
   };
   if (client === "pptp") return {
@@ -69,7 +69,7 @@ function guideFor(platform: TutorialPlatform, client: TutorialClientId): Guide {
     sources: [{ label: "官方项目", href: "https://github.com/SagerNet/sing-box" }, { label: "Apple 平台官方文档", href: "https://sing-box.sagernet.org/clients/apple/" }],
   };
   if (client === "apple-id") return {
-    title: "Apple ID / Apple 账户", intro: "Apple 账户用于从 App Store 获取客户端，与畅游 VPN 的商城账户分别管理。", status: "客户端下载准备",
+    title: "Apple ID / Apple 账户", intro: "Apple 账户用于从 App Store 获取客户端，与畅游 VPN 账号分别管理。", status: "客户端下载准备",
     steps: [{ title: "准备自己的 Apple 账户", text: "已有 Apple ID 可继续使用。没有账户时，按 Apple 官方说明在设备或网页上创建。" },
       { title: "在 App Store 登录", text: "打开 App Store，使用自己的 Apple 账户登录，搜索客户端；也可从 Karing 官方下载页进入商店。" },
       { title: "确认可用地区与兼容性", text: "应用是否提供下载，以你的 App Store 地区和设备页面为准；账户资料按 Apple 官方要求管理。" },

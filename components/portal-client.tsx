@@ -50,7 +50,7 @@ export function PlansView(){
     {checkout&&<CashCheckout orderId={checkout} onClose={()=>setCheckout("")}/>}
     {loading?<Loading/>:plans.length===0?<Empty>暂无已上架套餐。请先由管理员配置数据库与套餐。</Empty>:
     <div className="subscription-catalog"><div className="subscription-grid">{plans.map(plan=><SubscriptionPlanCard key={plan.id} plan={plan} disabled={busy!==0} busy={busy===plan.id} onBuy={buy}/>)}</div></div>}
-    <p className="helper-text">按人民币直接扫码购买，管理员核验实际到账后开通，不建立充值余额，也不扣减商城积分。设备额度为套餐约定，当前不做并发强制限制；流量按套餐总量计算，不按月重置。</p>
+    <p className="helper-text">选择适合您的套餐，扫码付款并经核验后开通。畅游 VPN 与宇星脉通数字服务中心账号互通，套餐购买不影响共享积分余额。设备额度为套餐约定，当前不做并发强制限制；流量按套餐总量计算，不按月重置。</p>
   </section>;
 }
 
@@ -75,7 +75,7 @@ export function DashboardView(){
     <Notice message={err} error/><Notice message={message}/>
     {checkout&&<CashCheckout orderId={checkout} onClose={()=>setCheckout("")}/>}
     <div className="stat-grid">
-      <div className="stat-card"><span>商城积分（仅查看）</span><strong>{data.pointsBalance}</strong><Link href="/points">查看商城积分与明细 →</Link></div>
+      <div className="stat-card"><span>数字服务中心积分（仅查看）</span><strong>{data.pointsBalance}</strong><Link href="/points">查看共享积分与明细 →</Link></div>
       <div className="stat-card"><span>当前套餐</span><strong>{active?.plan_name||"尚未开通"}</strong><small>{active?.expires_at?"有效至 "+active.expires_at:"购买并核验后启用"}</small></div>
       <div className="stat-card"><span>当前流量剩余</span><strong>{active?gib(Math.max(0,base-Number(active.used_bytes))):"—"}</strong><small>{active?"总额度 "+gib(base):"暂无可用额度"}</small></div>
       <div className="stat-card"><span>排队套餐</span><strong>{queue.length}</strong><small>当前套餐结束后顺序生效</small></div>
