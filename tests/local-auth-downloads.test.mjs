@@ -95,11 +95,16 @@ test('手机号每小时限额持久化；短信故障任何环境都没有演�
   const missing = fixture({ VPN_AUTH_CODE_SECRET: '' }); await assert.rejects(missing.service.sendLoginCode(phone), e => e.status === 503); assert.equal(missing.sent.length, 0);
 });
 
-test('本站认证接口拒绝跨站请求，正常发送不泄露验证码或账户是否存在', async () => {
-  const f = fixture(), route = load('app/api/auth/send-code/route.ts', { '@/lib/http': f.http, '@/lib/phone-auth': f.service });
+test('本站认证接口拒绝跨站请求；短信成功后返回注册状态，不泄露验证码', async () => {
+  const f = fixture(), route = load('app/api/auth/send-code/route.ts', { '@/lib/http': f.http, '@/lib/phone-auth': f.service, '@/lib/db': f.db });
   assert.equal((await route.POST(originRequest('/api/auth/send-code', { phone }, 'https://evil.example'))).status, 403); assert.equal(f.sent.length, 0);
   const response = await route.POST(originRequest('/api/auth/send-code', { phone })); assert.equal(response.status, 200);
-  const body = await response.json(); assert.equal(body.code, undefined); assert.equal(body.demoCode, undefined); assert.equal(body.registered, undefined);
+  const body = await response.json(); assert.equal(body.code, undefined); assert.equal(body.demoCode, undefined); assert.equal(body.registered, true);
+  const fresh = await route.POST(originRequest('/api/auth/send-code', { phone: newPhone }));
+  assert.equal(fresh.status, 200); const freshBody = await fresh.json();
+  assert.equal(freshBody.registered, false); assert.equal(freshBody.code, undefined); assert.equal(f.query('SELECT * FROM users').length, 2);
+  const failed = fixture({}, true), failedRoute = load('app/api/auth/send-code/route.ts', { '@/lib/http': failed.http, '@/lib/phone-auth': failed.service, '@/lib/db': failed.db });
+  const failure = await failedRoute.POST(originRequest('/api/auth/send-code', { phone })); assert.equal(failure.status, 503); assert.equal((await failure.json()).registered, undefined);
   assert.match(response.headers.get('set-cookie'), /vpn_login_browser=.*HttpOnly.*SameSite=lax/i);
 });
 

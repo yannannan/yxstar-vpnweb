@@ -221,5 +221,5 @@
 .download-config-form{max-width:820px;margin:24px 0 32px}.downloads-admin{scroll-margin-top:110px}.downloads-admin .panel-head h2{margin:8px 0 0}
 @media(max-width:900px){.tutorial-client-top{grid-template-columns:1fr;gap:16px}.tutorial-downloads{padding:20px}.download-buttons .btn{flex:1;justify-content:center}.nav-links{gap:16px}}
 @media(prefers-reduced-motion:reduce){.downloads-admin{scroll-behavior:auto}}
-.auth-code-row{display:flex;gap:10px;align-items:stretch}.auth-code-row input{min-width:0;flex:1}.auth-code-row .btn{white-space:nowrap;padding:10px 14px;flex-shrink:0;font-size:13px}.auth-form .tiny{line-height:1.9;margin:22px 0 16px}.auth-form .tiny a{color:#276ff3;margin:0 4px}
-@media(max-width:480px){.auth-code-row{gap:8px}.auth-code-row .btn{padding:10px;font-size:12px}}
+ .auth-code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;align-items:stretch}.auth-form .auth-code-row input{min-width:0;width:100%;border-radius:11px 0 0 11px}.auth-form .auth-code-row .btn{width:auto;min-width:0;white-space:nowrap;padding:10px 14px;font-size:13px;border-left:0;border-radius:0 11px 11px 0}.auth-form .tiny{line-height:1.9;margin:22px 0 16px}.auth-form .tiny a{color:#276ff3;margin:0 4px}
+@media(max-width:480px){.auth-form .auth-code-row .btn{padding:10px;font-size:12px}}
