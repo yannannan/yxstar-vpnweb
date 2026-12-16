@@ -243,3 +243,7 @@
 .vpn-modal-form .vpn-phone-row input:focus{box-shadow:none}
 .vpn-modal-form .tiny{color:#71849e;font-size:11px;margin:18px 0 0}
 @media(max-width:480px){.vpn-auth-dialog .vpn-modal-form{padding:27px 20px 22px}.vpn-modal-heading h2{font-size:22px}}
+.tutorial-preparation{border:1px solid #dce7f7;background:#f7faff;border-radius:16px;padding:20px 24px;margin:24px 0 30px}.tutorial-preparation h3{font-size:16px;margin:0 0 10px}.tutorial-preparation ul{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.85}.tutorial-preparation li+li{margin-top:5px}
+.tutorial-code{margin:14px 0 0;padding:16px 18px;max-width:100%;border:1px solid #d7e3f5;border-radius:12px;background:#102744;color:#e0edff;overflow:auto;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.tutorial-instructions>li>div{min-width:0}
+.tutorial-faq{margin:30px 0;border-top:1px solid #e1e9f5;padding-top:26px}.tutorial-faq>h3{font-size:18px;margin:0 0 16px}.tutorial-faq details{border:1px solid #dce6f4;background:#fff;border-radius:12px;padding:14px 18px;margin-top:10px}.tutorial-faq summary{cursor:pointer;font-size:14px;font-weight:650;color:#234366}.tutorial-faq details[open] summary{color:#216fe8}.tutorial-faq details p{font-size:13px;margin:12px 0 0;line-height:1.9}
+@media(max-width:600px){.tutorial-preparation{padding:17px}.tutorial-preparation ul{font-size:13px}.tutorial-code{padding:13px;font-size:12px}.tutorial-faq details{padding:13px 15px}}

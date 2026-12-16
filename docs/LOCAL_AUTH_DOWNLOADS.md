@@ -1,5 +1,7 @@
 # VPN本站认证、后台与软件下载
 
+2026-12-16教程补全：当前库已有009的16条记录。新增Ubuntu ARM64 mihomo下载可执行 `sql/010_tutorial_download_completion.sql`；其余未取得可靠直链的项目保留空白。完整核对表见[教程补全记录](TUTORIAL_AUDIT_20261216.md)。
+
 2026-12-16。本次代码全部在 `yxstar-vpnweb`，没有修改商城项目。VPN启动端口仍为3300。
 
 ## 执行顺序
