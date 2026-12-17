@@ -183,13 +183,14 @@ test('回退只可用于显式启用的本机开发请求，生产、测试和�
 
 const draft = { platform: 'windows', client: 'clash', label: '下载 Windows x64', architecture: 'x64', version: '2.6.0', url: 'https://downloads.example.com/client.exe', kind: 'installer', enabled: true, sortOrder: 0 };
 const zipDraft = { ...draft, client: 'anyconnect', version: '4.1.06013', url: 'https://downloads.example.com/anyconnect-win-4.1.06013-pre-deploy-k9.zip?download=1' };
-test('下载地址仅接受对应系统的成品安装包，源码、项目首页、脚本与错误平台均拒绝', () => {
+const redirectDraft = { ...zipDraft, url: 'https://downloads.example.com/get?client=windows&key=one%2Ftwo#download' };
+test('下载地址接受无后缀的 HTTP/HTTPS 链接，拒绝脚本链接和含账号密码的地址', () => {
   const { downloads: d } = fixture(); assert.equal(d.downloadDraft(draft).url, draft.url);
   assert.equal(d.downloadDraft(zipDraft).url, zipDraft.url);
-  for (const url of ['https://github.com/a/b/releases', 'https://github.com/a/b/archive/source.zip', 'https://github.com/a/b/%61rchive/win.zip', 'https://downloads.example.com/app-source-code.zip', 'https://codeload.github.com/a/b/zip/win.zip', 'javascript:alert(1)', 'https://x/a.apk', 'https://u:p@x/a.exe', 'https://x/source/a.exe']) assert.throws(() => d.downloadDraft({ ...draft, url }));
-  assert.throws(() => d.downloadDraft({ ...zipDraft, platform: 'macos' }));
+  assert.equal(d.downloadDraft(redirectDraft).url, redirectDraft.url);
+  for (const url of ['javascript:alert(1)', 'data:text/html,test', 'file:///a.exe', 'https://u:p@x/a.exe', '/download', 'invalid']) assert.throws(() => d.downloadDraft({ ...draft, url }));
   assert.throws(() => d.downloadDraft({ ...draft, platform: 'ios', client: 'clash' }));
-  assert.throws(() => d.downloadDraft({ ...draft, platform: 'ios', client: 'karing', kind: 'store', url: 'https://evil.example/id123' }));
+  assert.equal(d.downloadDraft({ ...redirectDraft, platform: 'ios', client: 'karing', kind: 'store' }).url, redirectDraft.url);
   assert.equal(d.downloadDraft({ ...draft, platform: 'ios', client: 'karing', kind: 'store', url: 'https://apps.apple.com/us/app/karing/id6472431552' }).kind, 'store');
 });
 
@@ -201,9 +202,10 @@ test('VPN管理员可配置各教程下载；公开接口只返回已启用且�
   const publicRoute = load('app/api/downloads/route.ts', mocks), get = () => publicRoute.GET(new Request('https://vpn.example.com/api/downloads?platform=windows&client=clash'));
   assert.equal((await (await get()).json()).downloads[0].url, draft.url);
   assert.equal((await post({ ...draft, id: item.id, enabled: false })).status, 200); assert.equal((await (await get()).json()).downloads.length, 0);
-  assert.equal((await post(zipDraft)).status, 200);
-  const windowsZip = await publicRoute.GET(new Request('https://vpn.example.com/api/downloads?platform=windows&client=anyconnect'));
-  assert.deepEqual((await windowsZip.json()).downloads.map(item => item.url), [zipDraft.url]);
+  assert.equal((await post(redirectDraft)).status, 200);
+  f.sql.exec("INSERT INTO vpn_client_downloads(platform,client,label,architecture,version,url,kind,enabled,sort_order) VALUES('windows','anyconnect','旧无效地址','arm64','','javascript:alert(1)','installer',1,1)");
+  const windowsLinks = await publicRoute.GET(new Request('https://vpn.example.com/api/downloads?platform=windows&client=anyconnect'));
+  assert.deepEqual((await windowsLinks.json()).downloads.map(item => item.url), [redirectDraft.url]);
   f.sql.exec("UPDATE users SET permission_type='10001' WHERE id=2"); assert.equal((await post({ ...draft, id: item.id })).status, 403);
   assert.equal((await route.POST(originRequest('/api/admin/downloads', draft, 'https://evil.example'))).status, 403);
 });
@@ -214,7 +216,7 @@ test('下载配置与审计同事务，审计失败回滚；官方包SQL重跑�
   assert.equal((await route.POST(originRequest('/api/admin/downloads', draft))).status, 500); assert.equal(f.query('SELECT * FROM vpn_client_downloads').length, 0);
   const seed = readFileSync(local('sql/009_official_client_downloads.sql'), 'utf8').replace(/--[^\n]*/g, '').replace('SET NAMES utf8mb4;', '').replace('INSERT IGNORE', 'INSERT OR IGNORE');
   f.sql.exec(seed); assert.equal(f.query('SELECT * FROM vpn_client_downloads').length, 16);
-  for (const row of f.query('SELECT * FROM vpn_client_downloads')) assert.equal(f.downloads.validateDownloadUrl(row.url, row.platform, row.kind), row.url);
+  for (const row of f.query('SELECT * FROM vpn_client_downloads')) assert.equal(f.downloads.validateDownloadUrl(row.url), row.url);
   f.sql.exec("UPDATE vpn_client_downloads SET url='https://my.example/client.exe',enabled=0 WHERE id=1"); f.sql.exec(seed);
   assert.equal(f.query('SELECT * FROM vpn_client_downloads').length, 16); assert.equal(f.query('SELECT url FROM vpn_client_downloads WHERE id=1')[0].url, 'https://my.example/client.exe');
 });

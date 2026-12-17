@@ -148,14 +148,6 @@ export function AdminDownloads() {
   );
 }
 
-const addressExamples = {
-  windows: 'https://download.example.com/client.exe',
-  macos: 'https://download.example.com/client.dmg',
-  ios: 'https://apps.apple.com/us/app/name/id123456789',
-  android: 'https://download.example.com/client.apk',
-  ubuntu: 'https://download.example.com/client.deb',
-};
-
 function DownloadEditor({ selection, onClose, onSaved }: { selection: Selection; onClose: () => void; onSaved: () => void }) {
   const { platform, client, item } = selection;
   const clientName = tutorialClients[client].name;
@@ -200,9 +192,9 @@ function DownloadEditor({ selection, onClose, onSaved }: { selection: Selection;
           <label>按钮名称<input required maxLength={80} value={draft.label} onChange={e => setDraft({ ...draft, label: e.target.value })} /></label>
           <label>架构标识<input required pattern={'[a-zA-Z0-9_\\-]{1,32}'} value={draft.architecture} onChange={e => setDraft({ ...draft, architecture: e.target.value })} placeholder="x64 / arm64 / universal" /></label>
         </div>
-        <label>{draft.kind === 'store' ? 'App Store 地址' : '安装包直链'}
-          <input type="url" required maxLength={2048} value={draft.url} onChange={e => setDraft({ ...draft, url: e.target.value })} placeholder={addressExamples[platform.id]} />
-          {platform.id === 'windows' && <small>支持 EXE、MSI、MSIX，或包含 Windows 安装程序的 ZIP。</small>}
+        <label>下载地址
+          <input type="url" required maxLength={2048} value={draft.url} onChange={e => setDraft({ ...draft, url: e.target.value })} placeholder="https://download.example.com/client" />
+          <small>可填文件直链、下载页或跳转链接，支持无文件后缀的地址。</small>
         </label>
         <div className="form-grid">
           <label>版本<input maxLength={40} value={draft.version} onChange={e => setDraft({ ...draft, version: e.target.value })} /></label>
