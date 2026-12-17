@@ -145,8 +145,11 @@ function planManagementFixture() {
 }
 test('VPN自身后台可以独立编辑现金套餐，拒绝积分价且不改商城积分',async()=>{
  const f=planManagementFixture(), {post,body}=f;
+ assert.equal((await f.adminPlans())[0].payment_methods,1);
  assert.equal((await post({...body,pointsPrice:60})).status,400);assert.equal((await post(body)).status,200);assert.equal(f.query('SELECT price_cents FROM vpn_plans')[0].price_cents,198);assert.equal(f.query('SELECT device_limit FROM vpn_plans')[0].device_limit,0);assert.equal(await f.points.pointsBalance(1),100);assert.equal(f.query('SELECT * FROM points_ledger').length,0);
- assert.equal((await f.adminPlans()).length,1);
+ assert.equal((await f.adminPlans())[0].payment_methods,0);
+ f.execute("INSERT INTO vpn_plan_payment_qrs VALUES(2,1,198,'wechat','test-image',1),(3,1,198,'alipay','test-image',0)");
+ assert.equal((await f.adminPlans())[0].payment_methods,1);
 });
 
 test('后台新增套餐后可调整展示顺序，前台只按该顺序展示已上架正式套餐', async () => {

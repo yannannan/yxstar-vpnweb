@@ -25,7 +25,10 @@ export async function GET(request: Request) {
   try { await requireAdmin(request); } catch (error) { return respondError(error); }
   try {
     const plans = await rows<ManagedVpnPlan>(
-      `SELECT ${columns},(${history}) AS has_history FROM vpn_plans WHERE is_trial=0 ORDER BY sort_order,id`,
+      `SELECT ${columns},(${history}) AS has_history,
+        (SELECT COUNT(*) FROM vpn_plan_payment_qrs q
+          WHERE q.plan_id=vpn_plans.id AND q.amount_cents=vpn_plans.price_cents AND q.enabled=1 AND q.image_url<>'') AS payment_methods
+       FROM vpn_plans WHERE is_trial=0 ORDER BY sort_order,id`,
     );
     return Response.json({ plans }, { headers });
   } catch (error) { return failure(error); }

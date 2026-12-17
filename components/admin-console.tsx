@@ -6,8 +6,6 @@ import { AccountControl } from './account-control';
 import { LoginLink } from './auth-modal';
 import { VpnPlanManagement } from './admin-vpn-plan-management';
 import { AdminDownloads } from './admin-downloads';
-import { VpnCashPaymentEditor } from './vpn-cash-payment-editor';
-import type { VpnPlan } from '@/lib/vpn-plans';
 import {
   ConsoleDialog,
   ConsoleEmpty,
@@ -36,8 +34,7 @@ const menus = [
     group: '业务管理',
     description: '查询订购记录，核验实际收款并开通权益。',
   },
-  { id: 'plans', label: '订阅套餐', group: '', description: '管理套餐价格、使用权益、推荐和上架状态。' },
-  { id: 'payments', label: '收款配置', group: '', description: '为每个套餐金额配置微信和支付宝收款码。' },
+  { id: 'plans', label: '订阅套餐', group: '', description: '管理套餐价格、使用权益、上架状态和收款码。' },
   { id: 'users', label: '用户管理', group: '', description: '查看已使用 VPN 的共享账户及积分、订阅情况。' },
   {
     id: 'subscriptions',
@@ -77,7 +74,8 @@ type OverviewData = {
 const initialRoute: Route = { section: 'overview', q: '', status: '', page: 1, userId: '' };
 function readRoute(): Route {
   const url = new URL(window.location.href),
-    value = url.searchParams.get('section') || (url.hash === '#client-downloads' ? 'downloads' : 'overview');
+    requested = url.searchParams.get('section'),
+    value = requested === 'payments' ? 'plans' : requested || (url.hash === '#client-downloads' ? 'downloads' : 'overview');
   return {
     section: menus.some((m) => m.id === value) ? (value as Section) : 'overview',
     q: url.searchParams.get('q') || '',
@@ -260,7 +258,6 @@ export function AdminConsole() {
               <VpnPlanManagement />
             </div>
           )}
-          {route.section === 'payments' && <Payments revision={revision} />}
           {route.section === 'trial' && <Trial revision={revision} refresh={refresh} />}
           {route.section === 'downloads' && (
             <div className="console-module" key={'downloads' + revision}>
@@ -1087,103 +1084,6 @@ function NodeEditor({ row, onClose, onSaved }: { row: AdminRow; onClose: () => v
   );
 }
 
-function Payments({ revision }: { revision: number }) {
-  const [data, setData] = useState<Listing | null>(null),
-    [error, setError] = useState(''),
-    [editing, setEditing] = useState<VpnPlan | null>(null),
-    [version, setVersion] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    consoleRequest<Listing>('/api/admin/console?resource=payments', undefined, controller.signal)
-      .then((result) => {
-        setData(result);
-        setError('');
-      })
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(e.message);
-      });
-    return () => controller.abort();
-  }, [revision, version]);
-  return (
-    <>
-      <ConsoleNotice error={error} />
-      <div className="console-info">
-        <ConsoleIcon name="payments" />
-        <p>每个套餐金额独立配置收款方式。改价后需配置新金额；历史订单保留原收款码。</p>
-      </div>
-      <section className="console-panel">
-        {!data ? (
-          <div className="console-loading">正在读取收款配置…</div>
-        ) : !data.items.length ? (
-          <ConsoleEmpty text="暂无正式套餐" hint="请先在订阅套餐中新增套餐。" />
-        ) : (
-          <div className="console-table-scroll">
-            <table className="console-table">
-              <thead>
-                <tr>
-                  <th>订阅套餐</th>
-                  <th>当前金额</th>
-                  <th>有效天数</th>
-                  <th>上架状态</th>
-                  <th>可用收款方式</th>
-                  <th>操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.map((row) => (
-                  <tr key={row.id}>
-                    <td>
-                      <b>{row.name}</b>
-                      <small>{row.slug}</small>
-                    </td>
-                    <td className="console-money">{money(row.price_cents)}</td>
-                    <td>{row.duration_days} 天</td>
-                    <td>
-                      <span
-                        className={
-                          'console-status ' + (Number(row.active) ? 'status-paid' : 'status-disabled')
-                        }
-                      >
-                        {Number(row.active) ? '已上架' : '已下架'}
-                      </span>
-                    </td>
-                    <td>
-                      <span
-                        className={
-                          'console-status ' + (Number(row.methods) ? 'status-active' : 'status-pending')
-                        }
-                      >
-                        {Number(row.methods) ? `${row.methods} 种已启用` : '待配置'}
-                      </span>
-                    </td>
-                    <td>
-                      <button
-                        className="console-text-button"
-                        onClick={() => setEditing(row as unknown as VpnPlan)}
-                      >
-                        配置收款码 →
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
-      {editing && (
-        <VpnCashPaymentEditor
-          plan={editing}
-          endpoint="/api/admin/payments"
-          onClose={() => {
-            setEditing(null);
-            setVersion((v) => v + 1);
-          }}
-        />
-      )}
-    </>
-  );
-}
 function Trial({ revision, refresh }: { revision: number; refresh: () => void }) {
   const { data, error } = useOverview(revision),
     [confirm, setConfirm] = useState(false),

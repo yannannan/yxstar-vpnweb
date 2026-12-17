@@ -74,6 +74,12 @@ export function VpnPlanManagement() {
       <dl className="vpn-plan-facts"><div><dt>设备额度</dt><dd>{Number(plan.device_limit) === 0 ? '无限制' : plan.device_limit + ' 台'}</dd></div><div><dt>流量继承</dt><dd>{Number(plan.can_carry) ? '支持' : '不支持'}</dd></div></dl>
       <p className="vpn-plan-card-description">{plan.description || '暂无套餐说明'}</p>
       <div className="vpn-plan-card-status"><span className={Number(plan.active) ? 'is-active' : 'is-inactive'}>{Number(plan.active) ? '已上架' : '已下架'}</span><small>排序 {plan.sort_order}</small></div>
+      <div className="vpn-plan-payment-state">
+        <span>当前售价的收款码</span>
+        <span className={'console-status ' + (Number(plan.payment_methods) ? 'status-active' : 'status-pending')}>
+          {Number(plan.payment_methods) ? `已启用 ${plan.payment_methods} 种` : '待配置'}
+        </span>
+      </div>
       <button className="points-primary" disabled={loading || !!busy} onClick={event => { editorOpener.current = event.currentTarget; setEditing(plan); }}>编辑 / 配置套餐</button>
       <button className="points-primary" disabled={loading || !!busy} onClick={()=>setCashPlan(plan)}>配置人民币收款码</button>
       <div className="vpn-plan-actions">
@@ -82,7 +88,7 @@ export function VpnPlanManagement() {
       </div>
     </article>)}</div>
     {!plans.length && !error && <p>{loading ? '正在读取VPN套餐…' : '暂无正式订阅套餐，请新增配置。'}</p>}
-    {cashPlan && <VpnCashPaymentEditor plan={cashPlan} endpoint="/api/admin/payments" onClose={()=>setCashPlan(null)} />}
+    {cashPlan && <VpnCashPaymentEditor plan={cashPlan} endpoint="/api/admin/payments" onClose={() => { setCashPlan(null); void load(); }} />}
     {editing && <VpnPlanEditor key={editing.id} initial={editing} onClose={closeEditor} onSaved={() => { setEditing(null); setMessage('VPN订阅套餐已保存'); void load(); }} />}
     {reordering && <PlanOrderDialog plans={plans} onClose={() => setReordering(false)} onSaved={() => { setReordering(false); setMessage('展示顺序已保存'); void load(); }} />}
     {deleting && <ConsoleDialog title="删除订阅套餐" subtitle={deleting.name} busy={!!busy} onClose={() => setDeleting(null)}>
