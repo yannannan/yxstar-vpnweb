@@ -202,6 +202,7 @@ function DownloadEditor({ selection, onClose, onSaved }: { selection: Selection;
         </div>
         <label>{draft.kind === 'store' ? 'App Store 地址' : '安装包直链'}
           <input type="url" required maxLength={2048} value={draft.url} onChange={e => setDraft({ ...draft, url: e.target.value })} placeholder={addressExamples[platform.id]} />
+          {platform.id === 'windows' && <small>支持 EXE、MSI、MSIX，或包含 Windows 安装程序的 ZIP。</small>}
         </label>
         <div className="form-grid">
           <label>版本<input maxLength={40} value={draft.version} onChange={e => setDraft({ ...draft, version: e.target.value })} /></label>

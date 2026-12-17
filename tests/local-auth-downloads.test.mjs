@@ -182,9 +182,12 @@ test('回退只可用于显式启用的本机开发请求，生产、测试和�
 });
 
 const draft = { platform: 'windows', client: 'clash', label: '下载 Windows x64', architecture: 'x64', version: '2.6.0', url: 'https://downloads.example.com/client.exe', kind: 'installer', enabled: true, sortOrder: 0 };
+const zipDraft = { ...draft, client: 'anyconnect', version: '4.1.06013', url: 'https://downloads.example.com/anyconnect-win-4.1.06013-pre-deploy-k9.zip?download=1' };
 test('下载地址仅接受对应系统的成品安装包，源码、项目首页、脚本与错误平台均拒绝', () => {
   const { downloads: d } = fixture(); assert.equal(d.downloadDraft(draft).url, draft.url);
-  for (const url of ['https://github.com/a/b/releases', 'https://github.com/a/b/archive/source.zip', 'javascript:alert(1)', 'https://x/a.apk', 'https://u:p@x/a.exe', 'https://x/source/a.exe']) assert.throws(() => d.downloadDraft({ ...draft, url }));
+  assert.equal(d.downloadDraft(zipDraft).url, zipDraft.url);
+  for (const url of ['https://github.com/a/b/releases', 'https://github.com/a/b/archive/source.zip', 'https://github.com/a/b/%61rchive/win.zip', 'https://downloads.example.com/app-source-code.zip', 'https://codeload.github.com/a/b/zip/win.zip', 'javascript:alert(1)', 'https://x/a.apk', 'https://u:p@x/a.exe', 'https://x/source/a.exe']) assert.throws(() => d.downloadDraft({ ...draft, url }));
+  assert.throws(() => d.downloadDraft({ ...zipDraft, platform: 'macos' }));
   assert.throws(() => d.downloadDraft({ ...draft, platform: 'ios', client: 'clash' }));
   assert.throws(() => d.downloadDraft({ ...draft, platform: 'ios', client: 'karing', kind: 'store', url: 'https://evil.example/id123' }));
   assert.equal(d.downloadDraft({ ...draft, platform: 'ios', client: 'karing', kind: 'store', url: 'https://apps.apple.com/us/app/karing/id6472431552' }).kind, 'store');
@@ -198,6 +201,9 @@ test('VPN管理员可配置各教程下载；公开接口只返回已启用且�
   const publicRoute = load('app/api/downloads/route.ts', mocks), get = () => publicRoute.GET(new Request('https://vpn.example.com/api/downloads?platform=windows&client=clash'));
   assert.equal((await (await get()).json()).downloads[0].url, draft.url);
   assert.equal((await post({ ...draft, id: item.id, enabled: false })).status, 200); assert.equal((await (await get()).json()).downloads.length, 0);
+  assert.equal((await post(zipDraft)).status, 200);
+  const windowsZip = await publicRoute.GET(new Request('https://vpn.example.com/api/downloads?platform=windows&client=anyconnect'));
+  assert.deepEqual((await windowsZip.json()).downloads.map(item => item.url), [zipDraft.url]);
   f.sql.exec("UPDATE users SET permission_type='10001' WHERE id=2"); assert.equal((await post({ ...draft, id: item.id })).status, 403);
   assert.equal((await route.POST(originRequest('/api/admin/downloads', draft, 'https://evil.example'))).status, 403);
 });

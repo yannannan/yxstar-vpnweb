@@ -20,8 +20,21 @@ export function validateDownloadUrl(value: unknown, platform: string, kind: stri
   if (kind === 'store') {
     if (platform !== 'ios' || url.protocol !== 'https:' || url.hostname !== 'apps.apple.com' || !/\/id\d+/.test(url.pathname)) throw new ApiError(400, 'iOS 商店入口请填写应用的 App Store 详情地址');
   } else {
-    const extensions: Record<string, RegExp> = { windows: /\.(exe|msi|msix)$/i, macos: /\.(dmg|pkg)$/i, android: /\.apk$/i, ubuntu: /\.(deb|appimage)$/i };
-    if (!extensions[platform]?.test(url.pathname) || /\/(archive|source|sources)\//i.test(url.pathname)) throw new ApiError(400, '请填写对应系统的安装包直链（EXE/MSI、DMG/PKG、APK、DEB/AppImage），不能使用源码或发布页');
+    let path: string;
+    try { path = decodeURIComponent(url.pathname); } catch { throw new ApiError(400, '下载安装包的地址编码不正确'); }
+    const extensions: Record<string, RegExp> = {
+      windows: /\.(exe|msi|msix|zip)$/i,
+      macos: /\.(dmg|pkg)$/i,
+      android: /\.apk$/i,
+      ubuntu: /\.(deb|appimage)$/i,
+    };
+    const filename = path.slice(path.lastIndexOf('/') + 1);
+    const sourceZip = /\.zip$/i.test(filename) && (
+      url.hostname === 'codeload.github.com' || /(?:^|[-_.])(?:sources?|source[-_.]?code|src)(?:[-_.]|$)/i.test(filename)
+    );
+    if (!extensions[platform]?.test(path) || /\/(archive|source|sources|zipball)\//i.test(path) || sourceZip) {
+      throw new ApiError(400, '请填写对应系统的成品安装包直链。Windows 支持 EXE、MSI、MSIX 或安装包 ZIP；其他系统支持 DMG/PKG、APK、DEB/AppImage。不能使用源码或发布页。');
+    }
   }
   return url.href;
 }
