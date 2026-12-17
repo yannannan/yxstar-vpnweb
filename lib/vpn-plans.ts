@@ -5,6 +5,8 @@ export type VpnPlan = {
   original_price_cents: number; is_recommended: number;
 };
 
+export type ManagedVpnPlan = VpnPlan & { has_history: number };
+
 export class VpnPlanError extends Error {
   constructor(message: string, public status = 400) { super(message); }
 }

@@ -1,28 +1,32 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { VpnPlan } from '../lib/vpn-plans';
+import type { ManagedVpnPlan, VpnPlan } from '../lib/vpn-plans';
 import './admin-vpn-plans.css';
 import { requestLogin } from './auth-modal';
 import { refreshAccount } from '@/lib/account-client';
 import { VpnCashPaymentEditor } from './vpn-cash-payment-editor';
+import { ConsoleDialog, ConsoleNotice } from './console-ui';
 
 const money = (value: number) => '¥' + (Number(value) / 100).toFixed(2);
 const traffic = (value: number) => (Number(value) / 1073741824).toLocaleString('zh-CN', { maximumFractionDigits: 3 }) + ' GiB';
-async function request(body?: object) {
+async function request(body?: { action: 'save' | 'status' | 'reorder' | 'delete' } & Record<string, unknown>) {
   const response = await fetch('/api/admin/vpn-plans', { method: body ? 'POST' : 'GET', cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
-  const data = await response.json() as { ok?: boolean; id?: number; message?: string; error?: string; plans?: VpnPlan[] };
+  const data = await response.json() as { ok?: boolean; id?: number; message?: string; error?: string; plans?: ManagedVpnPlan[] };
   if(response.status===401)requestLogin();if(response.status===403)void refreshAccount();
   if (!response.ok) throw new Error(data.error || data.message || 'VPN套餐操作失败');
-  if (body ? !data.ok || !Number.isSafeInteger(data.id) : !Array.isArray(data.plans)) throw new Error('服务端返回异常，请刷新套餐确认操作结果');
+  if (body ? !data.ok || (body.action !== 'reorder' && !Number.isSafeInteger(data.id)) : !Array.isArray(data.plans)) throw new Error('服务端返回异常，请刷新套餐确认操作结果');
   return data;
 }
 
 export function VpnPlanManagement() {
-  const [plans, setPlans] = useState<VpnPlan[]>([]), [loading, setLoading] = useState(true), [busy, setBusy] = useState(0);
+  const [plans, setPlans] = useState<ManagedVpnPlan[]>([]), [loading, setLoading] = useState(true), [busy, setBusy] = useState(0);
   const [message, setMessage] = useState(''), [error, setError] = useState('');
   const [cashPlan, setCashPlan] = useState<VpnPlan | null>(null);
   const [editing, setEditing] = useState<VpnPlan | null>(null);
+  const [reordering, setReordering] = useState(false);
+  const [deleting, setDeleting] = useState<ManagedVpnPlan | null>(null);
+  const [deleteError, setDeleteError] = useState('');
   const closeEditor = useCallback(() => setEditing(null), []);
   const editorOpener = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
@@ -44,11 +48,23 @@ export function VpnPlanManagement() {
   }
   function create(event: React.MouseEvent<HTMLButtonElement>) {
     editorOpener.current = event.currentTarget;
-    setEditing({ id: 0, slug: '', name: '', price_cents: 0, points_price: 0, duration_days: 31, traffic_bytes: 10737418240, device_limit: 2, can_carry: 0, active: 0, description: '', sort_order: 0, original_price_cents: 0, is_recommended: 0 });
+    const lastSort = Math.max(0, ...plans.map(plan => Number(plan.sort_order)));
+    setEditing({ id: 0, slug: '', name: '', price_cents: 0, points_price: 0, duration_days: 31, traffic_bytes: 10737418240, device_limit: 2, can_carry: 0, active: 0, description: '', sort_order: Math.min(lastSort + 10, 1000000), original_price_cents: 0, is_recommended: 0 });
+  }
+  async function remove() {
+    if (!deleting || busy) return;
+    setBusy(deleting.id); setDeleteError(''); setMessage('');
+    try {
+      await request({ action: 'delete', id: Number(deleting.id) });
+      setDeleting(null);
+      setMessage(`已删除「${deleting.name}」`);
+      await load();
+    } catch (e) { setDeleteError(e instanceof Error ? e.message : '套餐删除失败'); }
+    finally { setBusy(0); }
   }
   return <section className="admin-vpn-plans admin-points" aria-labelledby="vpn-plans-title">
-    <div className="vpn-plan-toolbar"><div><h3 id="vpn-plans-title">VPN订阅套餐</h3><p>统一管理订阅套餐的价格、使用权益和展示状态，保存后在畅游 VPN 套餐页展示。</p></div><div><button disabled={loading || !!busy} onClick={() => void load()}>刷新套餐</button><button disabled={loading || !!busy || !!error} onClick={create}>新增订阅套餐</button></div></div>
-    <p className="admin-points-notice">人民币售价及展示内容保存后由 VPN 前台读取。改价不改写已有订单金额；有待核验订单时不可修改对应套餐的天数、流量和继承规则。试用套餐使用原试用开关管理。</p>
+    <div className="vpn-plan-toolbar"><div><h3 id="vpn-plans-title">VPN订阅套餐</h3><p>前台按这里保存的顺序展示已上架套餐。</p></div><div><button disabled={loading || !!busy} onClick={() => void load()}>刷新套餐</button><button disabled={loading || !!busy || !!error || plans.length < 2} onClick={() => setReordering(true)}>调整展示顺序</button><button disabled={loading || !!busy || !!error} onClick={create}>新增订阅套餐</button></div></div>
+    <p className="admin-points-notice">已有订单或订阅的套餐可下架。待核验订单处理完毕后，可修改对应套餐的天数、流量和继承规则。</p>
     {error && <p className="vpn-plan-error" role="alert">{error}</p>}{message && <p className="points-message" role="status">{message}</p>}
     <div className="points-packages vpn-plan-cards" aria-label="VPN订阅套餐列表" aria-busy={loading}>{plans.map(plan => <article className={'points-package vpn-plan-card' + (Number(plan.is_recommended) ? ' featured' : '')} key={plan.id} aria-labelledby={'vpn-plan-name-' + plan.id}>
       <header className="vpn-plan-card-heading"><div><h4 id={'vpn-plan-name-' + plan.id}>{plan.name}</h4><small>{plan.slug}</small></div>{Number(plan.is_recommended) === 1 && <span className="vpn-plan-recommend">推荐</span>}</header>
@@ -60,12 +76,71 @@ export function VpnPlanManagement() {
       <div className="vpn-plan-card-status"><span className={Number(plan.active) ? 'is-active' : 'is-inactive'}>{Number(plan.active) ? '已上架' : '已下架'}</span><small>排序 {plan.sort_order}</small></div>
       <button className="points-primary" disabled={loading || !!busy} onClick={event => { editorOpener.current = event.currentTarget; setEditing(plan); }}>编辑 / 配置套餐</button>
       <button className="points-primary" disabled={loading || !!busy} onClick={()=>setCashPlan(plan)}>配置人民币收款码</button>
-      <button className="text-action" disabled={loading || !!busy} onClick={() => void toggle(plan)}>{busy === plan.id ? '正在更新…' : Number(plan.active) ? '下架' : '上架'}</button>
+      <div className="vpn-plan-actions">
+        <button className="text-action" disabled={loading || !!busy} onClick={() => void toggle(plan)}>{busy === plan.id ? '正在更新…' : Number(plan.active) ? '下架' : '上架'}</button>
+        {Number(plan.has_history) ? <small>已有业务记录</small> : <button className="text-action danger" disabled={loading || !!busy} aria-label={'删除套餐 ' + plan.name} onClick={() => { setDeleteError(''); setDeleting(plan); }}>删除</button>}
+      </div>
     </article>)}</div>
     {!plans.length && !error && <p>{loading ? '正在读取VPN套餐…' : '暂无正式订阅套餐，请新增配置。'}</p>}
     {cashPlan && <VpnCashPaymentEditor plan={cashPlan} endpoint="/api/admin/payments" onClose={()=>setCashPlan(null)} />}
     {editing && <VpnPlanEditor key={editing.id} initial={editing} onClose={closeEditor} onSaved={() => { setEditing(null); setMessage('VPN订阅套餐已保存'); void load(); }} />}
+    {reordering && <PlanOrderDialog plans={plans} onClose={() => setReordering(false)} onSaved={() => { setReordering(false); setMessage('展示顺序已保存'); void load(); }} />}
+    {deleting && <ConsoleDialog title="删除订阅套餐" subtitle={deleting.name} busy={!!busy} onClose={() => setDeleting(null)}>
+      <div className="console-dialog-body">
+        <p>删除后，套餐会从列表移除，同时删除它的收款码配置。此操作无法撤销。</p>
+        <ConsoleNotice error={deleteError} />
+      </div>
+      <div className="console-dialog-footer">
+        <button className="console-button" disabled={!!busy} onClick={() => setDeleting(null)}>取消</button>
+        <button className="console-button danger" disabled={!!busy} onClick={() => void remove()}>{busy ? '正在删除…' : '确认删除'}</button>
+      </div>
+    </ConsoleDialog>}
   </section>;
+}
+
+function PlanOrderDialog({ plans, onClose, onSaved }: { plans: ManagedVpnPlan[]; onClose: () => void; onSaved: () => void }) {
+  const [original] = useState(plans);
+  const [ordered, setOrdered] = useState(plans);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const changed = ordered.some((plan, index) => plan.id !== original[index].id);
+
+  function move(index: number, step: -1 | 1) {
+    setOrdered(current => {
+      const next = [...current], target = index + step;
+      if (target < 0 || target >= next.length) return current;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  }
+
+  async function save() {
+    if (!changed || busy) return;
+    setBusy(true); setError('');
+    try {
+      await request({ action: 'reorder', before: original.map(plan => Number(plan.id)), after: ordered.map(plan => Number(plan.id)) });
+      onSaved();
+    } catch (e) { setError(e instanceof Error ? e.message : '展示顺序保存失败'); }
+    finally { setBusy(false); }
+  }
+
+  return <ConsoleDialog title="调整展示顺序" subtitle="上移或下移套餐并保存。前台按此顺序显示已上架套餐。" onClose={onClose} busy={busy}>
+    <div className="console-dialog-body">
+      <ol className="vpn-plan-order-list" aria-label="套餐展示顺序">
+        {ordered.map((plan, index) => <li key={plan.id}>
+          <span className="vpn-plan-position" aria-label={'第 ' + (index + 1) + ' 位'}>{index + 1}</span>
+          <div><strong>{plan.name}</strong><small>{Number(plan.active) ? '已上架' : '已下架'}</small></div>
+          <button className="console-button" aria-label={'上移 ' + plan.name} disabled={busy || index === 0} onClick={() => move(index, -1)}>↑ 上移</button>
+          <button className="console-button" aria-label={'下移 ' + plan.name} disabled={busy || index === ordered.length - 1} onClick={() => move(index, 1)}>↓ 下移</button>
+        </li>)}
+      </ol>
+      <ConsoleNotice error={error} />
+    </div>
+    <div className="console-dialog-footer">
+      <button className="console-button" disabled={busy} onClick={onClose}>取消</button>
+      <button className="console-button primary" disabled={busy || !changed} onClick={() => void save()}>{busy ? '正在保存…' : '保存顺序'}</button>
+    </div>
+  </ConsoleDialog>;
 }
 
 function VpnPlanEditor({ initial, onClose, onSaved }: { initial: VpnPlan; onClose: () => void; onSaved: () => void }) {

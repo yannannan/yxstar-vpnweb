@@ -133,13 +133,61 @@ test('试用后台开关只允许管理员并写审计日志，参数不合法�
 });
 
 const requestId='12345678-1234-4234-8234-123456789abc';
-test('VPN自身后台可以独立编辑现金套餐，拒绝积分价且不改商城积分',async()=>{
+function planManagementFixture() {
  const f=fixture();f.sql.exec("ALTER TABLE vpn_plans ADD COLUMN slug TEXT DEFAULT 'starter';ALTER TABLE vpn_plans ADD COLUMN device_limit INTEGER DEFAULT 2;ALTER TABLE vpn_plans ADD COLUMN description TEXT DEFAULT '';ALTER TABLE vpn_plans ADD COLUMN sort_order INTEGER DEFAULT 0;ALTER TABLE vpn_plans ADD COLUMN original_price_cents INTEGER DEFAULT 0;ALTER TABLE vpn_plans ADD COLUMN is_recommended INTEGER DEFAULT 0;");
  const rules=load(local('lib/vpn-plans.ts'));const route=load(local('app/api/admin/vpn-plans/route.ts'),{'@/lib/db':f.db,'@/lib/auth':{requireAdmin:async()=>({id:2,phone:'13900000000'})},'@/lib/http':f.http,'@/lib/vpn-plans':rules});
  const body={action:'save',id:1,name:'现金周付',slug:'starter',priceCents:198,originalPriceCents:0,durationDays:7,trafficGiB:15,deviceLimit:0,sortOrder:1,description:'现金套餐',canCarry:true,active:true,recommended:false};
  const post=b=>route.POST(new Request('https://vpn/api/admin/vpn-plans',{method:'POST',headers:{origin:'https://vpn'},body:JSON.stringify(b)}));
+ const adminPlans=async()=> (await (await route.GET(new Request('https://vpn/api/admin/vpn-plans'))).json()).plans;
+ const publicRoute=load(local('app/api/plans/route.ts'),{'@/lib/db':f.db,'@/lib/http':f.http,'@/lib/plans':load(local('lib/plans.ts'))});
+ const publicPlans=async()=> (await (await publicRoute.GET()).json()).plans;
+ return {...f,post,body,adminPlans,publicPlans};
+}
+test('VPN自身后台可以独立编辑现金套餐，拒绝积分价且不改商城积分',async()=>{
+ const f=planManagementFixture(), {post,body}=f;
  assert.equal((await post({...body,pointsPrice:60})).status,400);assert.equal((await post(body)).status,200);assert.equal(f.query('SELECT price_cents FROM vpn_plans')[0].price_cents,198);assert.equal(f.query('SELECT device_limit FROM vpn_plans')[0].device_limit,0);assert.equal(await f.points.pointsBalance(1),100);assert.equal(f.query('SELECT * FROM points_ledger').length,0);
- assert.equal((await route.GET(new Request('https://vpn/api/admin/vpn-plans'))).status,200);
+ assert.equal((await f.adminPlans()).length,1);
+});
+
+test('后台新增套餐后可调整展示顺序，前台只按该顺序展示已上架正式套餐', async () => {
+  const f = planManagementFixture();
+  const created = await f.post({ ...f.body, id: 0, slug: 'monthly', name: '新月付', active: false, sortOrder: 10 });
+  assert.equal(created.status, 200);
+  const { id } = await created.json();
+  f.execute("INSERT INTO vpn_plans(id,slug,name,active,is_trial,sort_order) VALUES(99,'trial','试用',1,1,-1)");
+  assert.deepEqual((await f.publicPlans()).map(plan => plan.id), [1]);
+  assert.equal((await f.post({ action: 'reorder', before: [1, id], after: [id, 99] })).status, 400);
+  assert.equal((await f.post({ action: 'reorder', before: [1, id], after: [id, id] })).status, 400);
+  assert.equal((await f.post({ action: 'reorder', before: [1, id], after: [id, 1] })).status, 200);
+  assert.equal((await f.post({ action: 'reorder', before: [1, id], after: [id, 1] })).status, 409);
+  assert.deepEqual((await f.adminPlans()).map(plan => plan.id), [id, 1]);
+  assert.deepEqual((await f.publicPlans()).map(plan => plan.id), [1]);
+  assert.equal((await f.post({ action: 'status', id, active: true })).status, 200);
+  assert.deepEqual((await f.publicPlans()).map(plan => plan.id), [id, 1]);
+  assert.equal(f.query('SELECT sort_order FROM vpn_plans WHERE id=99')[0].sort_order, -1);
+});
+
+test('无历史的套餐连同收款码一起删除，已有订单或权益时只能下架，审计失败回滚', async () => {
+  const f = planManagementFixture();
+  f.execute("INSERT INTO vpn_plans(id,slug,name,active,is_trial) VALUES(2,'old-plan','旧套餐',1,0),(3,'used-plan','已有权益',1,0),(99,'trial','试用',1,1)");
+  f.execute("INSERT INTO vpn_orders(id,user_id,plan_id,amount_cents,status) VALUES('historical',1,2,100,'rejected')");
+  f.execute("INSERT INTO vpn_subscriptions(user_id,plan_id,status) VALUES(1,3,'active')");
+  const deletePlan = id => f.post({ action: 'delete', id });
+  assert.deepEqual((await f.adminPlans()).map(plan => plan.has_history), [0, 1, 1]);
+  assert.equal((await deletePlan(2)).status, 409);
+  assert.equal((await deletePlan(3)).status, 409);
+  assert.equal((await deletePlan(99)).status, 404);
+  assert.equal((await f.post({ action: 'status', id: 2, active: false })).status, 200);
+  assert.equal(f.query('SELECT plan_id FROM vpn_orders WHERE id=?', ['historical'])[0].plan_id, 2);
+  f.sql.exec("CREATE TRIGGER fail_plan_audit BEFORE INSERT ON vpn_audit WHEN NEW.action='vpn.plan.delete' BEGIN SELECT RAISE(ABORT,'audit failed'); END");
+  assert.equal((await deletePlan(1)).status, 503);
+  assert.equal(f.query('SELECT * FROM vpn_plan_payment_qrs WHERE plan_id=1').length, 1);
+  assert.equal(f.query('SELECT * FROM vpn_plans WHERE id=1').length, 1);
+  f.sql.exec('DROP TRIGGER fail_plan_audit');
+  assert.equal((await deletePlan(1)).status, 200);
+  assert.equal(f.query('SELECT * FROM vpn_plan_payment_qrs WHERE plan_id=1').length, 0);
+  assert.equal(f.query('SELECT COUNT(*) AS n FROM vpn_audit WHERE action=?', ['vpn.plan.delete'])[0].n, 1);
+  assert.deepEqual((await f.publicPlans()).map(plan => plan.id), [3]);
 });
 test('现金订单按用户与任务幂等，保存价格权益收款码快照；价格变更不影响原订单',async()=>{
  const f=fixture(321);const [id,again]=await Promise.all([f.orders.createOrder(1,1,requestId,1900),f.orders.createOrder(1,1,requestId,1900)]);assert.equal(id,again);assert.equal(f.query('SELECT * FROM vpn_orders').length,1);
