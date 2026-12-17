@@ -1,3 +1,3 @@
-import { AdminView } from "@/components/portal-client";
+import { AdminConsole } from "@/components/admin-console";
 export const metadata={title:"运营管理后台",robots:{index:false,follow:false}};
-export default function Page(){return <main className="page-surface"><AdminView/></main>;}
+export default function Page(){return <AdminConsole/>;}

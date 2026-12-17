@@ -4,14 +4,15 @@ import Link from "next/link";
 import { SubscriptionPlanCard } from "@/components/subscription-plan-card";
 import type { Plan } from "@/lib/plans";
 import { CashCheckout } from "./cash-checkout";
-import { VpnPlanManagement } from "./admin-vpn-plan-management";
+import { useAccount, refreshAccount, signOutAccount } from '@/lib/account-client';
+import type { AccountUser } from '@/lib/account-types';
+import { UserAvatar } from './account-control';
 import { LoginLink, requestLogin } from './auth-modal';
-import { AdminDownloads } from './admin-downloads';
+
 
 type Order = {id:string;amount_cents:number;status:string;created_at:string;paid_at?:string;plan_name:string;email?:string;phone?:string;receipt_reference?:string};
 type Subscription = {id:number;status:string;base_bytes:number;inherited_bytes:number;used_bytes:number;starts_at:string|null;expires_at:string|null;plan_name:string};
-type Dashboard = {pointsBalance:number;user:{phone:string;email:string;role:string;referralCode:string;trialClaimed:boolean};subs:Subscription[];orders:Order[];tokenIssued:boolean;referral?:{total:string;accrued:string}};
-type Admin = {orders:Order[];plans:Plan[];nodes:{id:number;name:string;country:string;server:string;port:number;protocol:string;enabled:number}[];summary:{users:string;paid:string;pending:string};trial:{serviceEnabled:boolean}};
+type Dashboard = {user:{id:number};subs:Subscription[];orders:Order[];tokenIssued:boolean;referral?:{total:string;accrued:string}};
 type Referral = {code:string;inviteUrl:string;invited:string;credits:{commission_cents:number;commission_bps:number;status:string;created_at:string;amount_cents:number}[];notice:string};
 const money = (c:number) => "¥" + (Number(c)/100).toFixed(2);
 const gib = (b:number) => (Number(b)/1073741824).toFixed(1) + " GiB";
@@ -55,10 +56,28 @@ export function PlansView(){
 }
 
 export function DashboardView(){
+  const {account,loading:accountLoading,error:accountError}=useAccount();
+  if(accountLoading&&!account)return <section className="container section-slim"><Loading/></section>;
+  if(!account&&accountError)return <section className="container page-intro"><h1>个人中心</h1><Notice message={accountError} error/><button className="btn btn-primary" onClick={()=>void refreshAccount()}>重试</button></section>;
+  if(!account?.authenticated||!account.user)return <section className="container page-intro"><h1>个人中心</h1><p>登录后管理你的共享账户和VPN订阅。</p><LoginLink className="btn btn-primary">登录 / 注册</LoginLink></section>;
+  return <SignedInDashboard key={account.user.id} user={account.user} pointsBalance={account.pointsBalance}/>;
+}
+
+function SignedInDashboard({user,pointsBalance}:{user:AccountUser;pointsBalance:number|null}){
   const [checkout,setCheckout]=useState("");
   const [data,setData]=useState<Dashboard|null>(null),[err,setErr]=useState(""),[loading,setLoading]=useState(true);
   const [url,setUrl]=useState(""),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
-  useEffect(()=>{read("/api/dashboard").then(d=>setData(d as unknown as Dashboard)).catch(e=>setErr(e.message)).finally(()=>setLoading(false));},[]);
+  const [revision,setRevision]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    read("/api/dashboard").then(result=>{
+      if(!active)return;
+      const dashboard=result as unknown as Dashboard;
+      if(dashboard.user.id!==user.id){void refreshAccount();throw Error('账户状态已变化，请重新加载');}
+      setData(dashboard);
+    }).catch(e=>{if(active)setErr(e.message);}).finally(()=>{if(active)setLoading(false);});
+    return()=>{active=false;};
+  },[user.id,revision]);
   async function rotate(){
     if(data?.tokenIssued&&!window.confirm("更换链接会让旧客户端中的订阅地址立即失效，确定继续吗？"))return;
     setBusy(true);setErr("");setMessage("");
@@ -67,15 +86,15 @@ export function DashboardView(){
       setUrl(String(result.url));setMessage(String(result.notice));setData(current=>current?{...current,tokenIssued:true}:current);
     }catch(e){setErr((e as Error).message);}finally{setBusy(false);}
   }
-  async function logout(){try{await read("/api/auth/logout",{});window.location.href="/";}catch(e){setErr((e as Error).message);}}
+  async function logout(){try{await signOutAccount();window.location.href="/";}catch(e){setErr((e as Error).message);}}
   if(loading)return <section className="container section-slim"><Loading/></section>;
-  if(!data)return <section className="container page-intro"><h1>会员中心</h1><Notice message={err} error/><LoginLink className="btn btn-primary">前往登录</LoginLink></section>;
+  if(!data)return <section className="container page-intro"><h1>个人中心</h1><Notice message={err} error/><button className="btn btn-primary" onClick={()=>{setErr('');setLoading(true);setRevision(value=>value+1);}}>重新加载</button></section>;
   const active=data.subs.find(x=>x.status==="active"),queue=data.subs.filter(x=>x.status==="queued"),base=active?Number(active.base_bytes)+Number(active.inherited_bytes):0;
-  return <div className="container dashboard"><div className="dashboard-head"><div><span className="section-kicker">MY DASHBOARD</span><h1>你好，{data.user.phone}</h1><p>管理订阅权益、订单和专属连接地址。</p></div><div className="button-row">{data.user.role==="admin"&&<Link className="btn btn-outline" href="/admin">运营后台</Link>}<button className="btn btn-outline" onClick={logout}>退出登录</button></div></div>
+  return <div className="container dashboard"><div className="dashboard-head"><div><span className="section-kicker">MY DASHBOARD</span><div className="dashboard-identity"><UserAvatar src={user.avatarUrl} name={user.nickname} size={58}/><div><h1>你好，{user.nickname}</h1><p>{user.maskedPhone} · 管理订阅权益、订单和专属连接地址。</p></div></div></div><div className="button-row"><Link className="btn btn-outline" href="/account">账号资料</Link>{user.role==="admin"&&<Link className="btn btn-outline" href="/admin">运营后台</Link>}<button className="btn btn-outline" onClick={logout}>退出登录</button></div></div>
     <Notice message={err} error/><Notice message={message}/>
     {checkout&&<CashCheckout orderId={checkout} onClose={()=>setCheckout("")}/>}
     <div className="stat-grid">
-      <div className="stat-card"><span>数字服务中心积分（仅查看）</span><strong>{data.pointsBalance}</strong><Link href="/points">查看共享积分与明细 →</Link></div>
+      <div className="stat-card"><span>数字服务中心积分（仅查看）</span><strong>{pointsBalance?.toLocaleString('zh-CN') ?? '—'}</strong><Link href="/points">查看共享积分与明细 →</Link></div>
       <div className="stat-card"><span>当前套餐</span><strong>{active?.plan_name||"尚未开通"}</strong><small>{active?.expires_at?"有效至 "+active.expires_at:"购买并核验后启用"}</small></div>
       <div className="stat-card"><span>当前流量剩余</span><strong>{active?gib(Math.max(0,base-Number(active.used_bytes))):"—"}</strong><small>{active?"总额度 "+gib(base):"暂无可用额度"}</small></div>
       <div className="stat-card"><span>排队套餐</span><strong>{queue.length}</strong><small>当前套餐结束后顺序生效</small></div>
@@ -104,45 +123,4 @@ export function InviteView(){
         <div className="copy-row"><input readOnly value={data.inviteUrl}/><button className="btn btn-primary" onClick={()=>navigator.clipboard.writeText(data.inviteUrl).then(()=>setCopy(true)).catch(()=>setError("请手动复制链接"))}>{copy?"已复制":"复制邀请链接"}</button></div>
         <Notice message={error} error/><h3>返佣记录</h3><div className="table-scroll"><table><thead><tr><th>订单金额</th><th>佣金比例</th><th>佣金金额</th><th>状态</th></tr></thead><tbody>{data.credits.map((c,i)=><tr key={i}><td>{money(c.amount_cents)}</td><td>{(c.commission_bps/100).toFixed(0)}%</td><td>{money(c.commission_cents)}</td><td>{status[c.status]||c.status}</td></tr>)}</tbody></table>{!data.credits.length&&<Empty>尚无有效推广佣金。</Empty>}</div></>}</div>
     </div></div>;
-}
-
-export function AdminView(){
-  const [data,setData]=useState<Admin|null>(null),[error,setError]=useState(""),[info,setInfo]=useState(""),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
-  const [refs,setRefs]=useState<Record<string,string>>({});
-  const [node,setNode]=useState({name:"",country:"",server:"",port:"1080",protocol:"socks5"});
-  async function load(){
-    setLoading(true);
-    try{setData(await read("/api/admin") as unknown as Admin);setError("");}catch(e){setError((e as Error).message);}
-    finally{setLoading(false);}
-  }
-  useEffect(()=>{const timer=window.setTimeout(()=>void load(),0);return()=>window.clearTimeout(timer);},[]);
-  async function action(b:Record<string,unknown>){
-    setBusy(true);setError("");setInfo("");
-    try{
-      await read("/api/admin",b);setInfo("操作成功，已刷新运营数据。");await load();
-    }catch(e){setError((e as Error).message);}finally{setBusy(false);}
-  }
-  function approve(id:string){
-    const reference=refs[id]?.trim()||"";
-    if(!reference){setError("请先填写实际核验凭据，再批准订单");return;}
-    if(window.confirm("请确认已通过独立渠道实际核实此订单的收款。批准后将立即生成权益并可能产生佣金，继续吗？"))void action({action:"approve-order",orderId:id,reference});
-  }
-  return <div className="container dashboard"><div className="dashboard-head"><div><span className="section-kicker">OPERATIONS CONSOLE</span><h1>畅游VPN · 运营管理</h1><p>订单人工核验、套餐、节点与用户统计。所有变更均需要管理员会话。</p></div><Link className="btn btn-outline" href="/dashboard">返回会员中心</Link></div>
-    <Notice message={error} error/><Notice message={info}/>{loading?<Loading/>:!data?<div className="panel"><p>请使用管理员账号登录，完成数据库初始化及后台账号创建。</p><LoginLink>登录 →</LoginLink></div>:<>
-    <div className="stat-grid"><div className="stat-card"><span>用户总数</span><strong>{data.summary.users}</strong></div><div className="stat-card"><span>已核验订单</span><strong>{data.summary.paid}</strong></div><div className="stat-card"><span>待核验订单</span><strong>{data.summary.pending}</strong></div><div className="stat-card"><span>当前节点配置</span><strong>{data.nodes.length}</strong></div></div>
-    <section className="panel table-panel"><div className="panel-head"><h2>7天免费试用</h2><span className="tag">{data.trial.serviceEnabled && data.plans.some(p=>p.slug==="trial" && p.active) ? "开放领取" : "已关闭"}</span></div><p>每账号一次，领取后有效期7天，流量额度使用试用套餐配置。关闭后停止新领取，已领取权益仍按原到期时间生效。</p>{!data.trial.serviceEnabled && <p className="notice">服务端总开关未开启。需将 ENABLE_FREE_TRIAL 设置为 true 并重启服务，后台开关才会对外生效。</p>}<button className="btn btn-outline" disabled={busy || !data.plans.some(p=>p.slug==="trial")} onClick={()=>void action({action:"toggle-trial",enabled:!data.plans.some(p=>p.slug==="trial" && p.active)})}>{data.plans.some(p=>p.slug==="trial" && p.active) ? "关闭试用领取" : "开启试用领取"}</button></section>
-    <section className="panel table-panel"><div className="panel-head"><h2>订单人工核验</h2><span className="tag">不会自动扣款</span></div><div className="table-scroll"><table><thead><tr><th>客户</th><th>套餐 / 订单</th><th>金额</th><th>状态</th><th>核验与操作</th></tr></thead><tbody>{data.orders.map(o=><tr key={o.id}><td>{o.phone}<small>{o.email}</small></td><td>{o.plan_name}<small><code>{o.id}</code></small></td><td>{money(o.amount_cents)}</td><td>{status[o.status]||o.status}</td><td>{o.status==="pending"?<div className="action-cell"><input placeholder="输入实际付款核验编号" value={refs[o.id]||""} onChange={e=>setRefs(v=>({...v,[o.id]:e.target.value}))}/><button disabled={busy} onClick={()=>approve(o.id)}>核验开通</button><button disabled={busy} className="danger-link" onClick={()=>{if(window.confirm("确定拒绝此订单？"))void action({action:"reject-order",orderId:o.id});}}>拒绝</button></div>:<small>{o.receipt_reference||"已处理"}</small>}</td></tr>)}</tbody></table>{!data.orders.length&&<Empty>暂无订单。</Empty>}</div></section>
-    <div className="two-col">
-    <section className="panel"><h2>添加授权代理节点</h2><p>首版支持无认证 HTTP / SOCKS5 节点配置。请输入你合法运营的服务器，不包含免费公网节点。</p><form className="admin-form" onSubmit={e=>{e.preventDefault();void action({action:"create-node",name:node.name,country:node.country,server:node.server,port:Number(node.port),protocol:node.protocol});}}>
-      <label>节点名称<input required value={node.name} onChange={e=>setNode({...node,name:e.target.value})} placeholder="日本东京 01"/></label>
-      <label>国家/地区<input required value={node.country} onChange={e=>setNode({...node,country:e.target.value})} placeholder="日本"/></label>
-      <label>服务器域名/IP<input required value={node.server} onChange={e=>setNode({...node,server:e.target.value})} placeholder="proxy.example.com"/></label>
-      <div className="form-grid"><label>端口<input type="number" min="1" max="65535" required value={node.port} onChange={e=>setNode({...node,port:e.target.value})}/></label><label>协议<select value={node.protocol} onChange={e=>setNode({...node,protocol:e.target.value})}><option value="socks5">SOCKS5</option><option value="http">HTTP</option></select></label></div>
-      <button className="btn btn-primary" disabled={busy}>保存为停用节点</button>
-    </form></section></div>
-    <VpnPlanManagement/>
-    <AdminDownloads/>
-
-    <section className="panel table-panel"><div className="panel-head"><h2>节点启用状态</h2><span className="tag">需要先自行核验节点</span></div><div className="table-scroll"><table><thead><tr><th>名称</th><th>位置</th><th>连接地址</th><th>协议</th><th>操作</th></tr></thead><tbody>{data.nodes.map(n=><tr key={n.id}><td>{n.name}</td><td>{n.country}</td><td>{n.server}:{n.port}</td><td>{n.protocol}</td><td><button disabled={busy} className="small-button" onClick={()=>{if(window.confirm((n.enabled?"停用":"启用")+"节点 "+n.name+"？请先确认线路属于你且已通过测试。"))void action({action:"toggle-node",nodeId:n.id,enabled:!n.enabled});}}>{n.enabled?"停用":"启用"}</button></td></tr>)}</tbody></table>{!data.nodes.length&&<Empty>没有节点。订阅链接会返回“未配置线路”，不会伪造可用线路。</Empty>}</div></section>
-    </>}</div>;
 }

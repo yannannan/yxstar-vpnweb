@@ -3,14 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { VpnPlan } from '../lib/vpn-plans';
 import './admin-vpn-plans.css';
+import { requestLogin } from './auth-modal';
+import { refreshAccount } from '@/lib/account-client';
 import { VpnCashPaymentEditor } from './vpn-cash-payment-editor';
 
 const money = (value: number) => '¥' + (Number(value) / 100).toFixed(2);
 const traffic = (value: number) => (Number(value) / 1073741824).toLocaleString('zh-CN', { maximumFractionDigits: 3 }) + ' GiB';
 async function request(body?: object) {
   const response = await fetch('/api/admin/vpn-plans', { method: body ? 'POST' : 'GET', cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
-  const data = await response.json() as { ok?: boolean; id?: number; message?: string; plans?: VpnPlan[] };
-  if (!response.ok) throw new Error(data.message || 'VPN套餐操作失败');
+  const data = await response.json() as { ok?: boolean; id?: number; message?: string; error?: string; plans?: VpnPlan[] };
+  if(response.status===401)requestLogin();if(response.status===403)void refreshAccount();
+  if (!response.ok) throw new Error(data.error || data.message || 'VPN套餐操作失败');
   if (body ? !data.ok || !Number.isSafeInteger(data.id) : !Array.isArray(data.plans)) throw new Error('服务端返回异常，请刷新套餐确认操作结果');
   return data;
 }

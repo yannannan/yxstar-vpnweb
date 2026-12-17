@@ -1,16 +1,20 @@
 "use client";
+import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type ReactNode, type MouseEvent } from 'react';
 import { PhoneAuthForm } from './phone-auth-form';
+import { useAccount, notifyAccountChanged, expireAccount } from '@/lib/account-client';
 
 const loginEvent = 'vpn:auth-required';
-export function requestLogin() { window.dispatchEvent(new Event(loginEvent)); }
+export function requestLogin() { expireAccount(); window.dispatchEvent(new Event(loginEvent)); }
 
 export function LoginLink({children,className}:{children:ReactNode;className?:string}) {
+  const {account} = useAccount();
   function open(event: MouseEvent<HTMLAnchorElement>) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault(); requestLogin();
   }
-  return <a href="/?auth=1" className={className} onClick={open} aria-haspopup="dialog">{children}</a>;
+  if(account?.authenticated)return null;
+  return <Link href="/?auth=1" className={className} onClick={open} aria-haspopup="dialog">{children}</Link>;
 }
 
 export function AuthModalProvider({children}:{children:ReactNode}) {
@@ -40,7 +44,7 @@ export function AuthModalProvider({children}:{children:ReactNode}) {
     if(!open&&node.open){node.close();previousFocus.current?.focus();}
     if(open){const old=document.body.style.overflow;document.body.style.overflow='hidden';return ()=>{document.body.style.overflow=old;};}
   },[open]);
-  function success(){dismiss();window.location.reload();}
+  function success(){notifyAccountChanged();dismiss();window.location.reload();}
   return <>{children}<dialog ref={dialog} className="vpn-auth-dialog" aria-labelledby="vpn-auth-title" onCancel={event=>{event.preventDefault();dismiss();}} onClick={event=>{if(event.target===event.currentTarget)dismiss();}}>
     {open&&<div className="vpn-auth-dialog-content"><button type="button" className="vpn-modal-close" aria-label="关闭登录弹窗" onClick={dismiss}>×</button><PhoneAuthForm onSuccess={success} onDismiss={dismiss}/></div>}
   </dialog></>;
