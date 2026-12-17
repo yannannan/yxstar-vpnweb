@@ -8,6 +8,7 @@ import { SiteFrame } from '@/components/site-frame';
 export const metadata: Metadata = {
   title: { default: "畅游VPN · 稳定加速，多终端连接", template: "%s | 畅游VPN" },
   description: "畅游VPN：免费试用7天，一个账号，多个终端使用。支持 Windows、macOS、Linux、Android 与 iOS，多国家网络通道自由选择。",
+  icons: { icon: "/favicon.ico" },
   robots: { index: true, follow: true }
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
