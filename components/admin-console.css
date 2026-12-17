@@ -1054,63 +1054,48 @@
   box-shadow: none;
   border-radius: 0;
 }
-.vpn-console .downloads-admin .panel-head {
-  margin-bottom: 15px;
-}
-.vpn-console .downloads-admin .panel-head h2 {
+.downloads-admin > h2 {
+  margin: 0 0 8px;
   font-size: 18px;
 }
-.vpn-console .downloads-admin .section-kicker {
-  display: none;
+.download-panel-intro {
+  margin: 0;
+  font-size: 13px;
 }
-.vpn-console .downloads-admin > .panel-head + p {
-  font-size: 11px;
-  line-height: 1.9;
-  max-width: 900px;
-}
-.vpn-console .downloads-admin .btn {
-  font-size: 11px;
-  min-height: 38px;
-  padding: 8px 14px;
-  border-radius: 7px;
-}
-.vpn-console .downloads-admin table {
-  font-size: 12px;
-}
-.vpn-console .downloads-admin th {
-  font-size: 11px;
-  font-weight: 500;
-  color: #94a2b6;
-  background: #fafbfd;
-  padding: 14px;
-}
-.vpn-console .downloads-admin td {
-  padding: 16px 14px;
-}
-.vpn-console .downloads-admin td small {
-  font-size: 10px;
-}
-.download-list-filter {
+.download-platforms {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  margin: 22px 0;
-  font-size: 11px;
-  color: #94a1b4;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
 }
-.download-list-filter label {
-  display: flex;
-  align-items: center;
+.download-load-error {
+  margin-bottom: 16px;
+}
+.download-tutorials {
+  display: grid;
   gap: 12px;
 }
-.download-list-filter select {
-  font-size: 12px;
-  border: 1px solid #dfe6f0;
-  background: #fff;
-  border-radius: 7px;
-  padding: 8px 14px;
-  color: #6f819b;
+.download-tutorial {
+  min-width: 0;
+  border: 1px solid #e3eaf4;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.download-tutorial-head,
+.download-tutorial-head > div,
+.download-tutorial-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.download-tutorial-head {
+  justify-content: space-between;
+  padding: 14px 16px;
+}
+.download-tutorial-head h3 {
+  margin: 0;
+  font-size: 14px;
 }
 .console-dialog .download-config-form {
   margin: 0;
@@ -1361,10 +1346,6 @@
   }
   .vpn-console .downloads-admin {
     padding: 18px;
-  }
-  .download-list-filter {
-    gap: 10px;
-    font-size: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

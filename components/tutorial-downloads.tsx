@@ -7,8 +7,15 @@ export function TutorialDownloads({ platform, client }: { platform: string; clie
   useEffect(() => {
     const controller = new AbortController();
     fetch(`/api/downloads?platform=${platform}&client=${client}`, { cache: 'no-store', signal: controller.signal })
-      .then(async response => { const result = await response.json(); if (!response.ok) throw new Error('下载配置暂不可用，请联系管理员'); return result; })
-      .then(result => setState(result)).catch(error => { if (!controller.signal.aborted) setState({ downloads: [], error: error.message }); });
+      .then(async response => {
+        const result = await response.json();
+        if (!response.ok || !Array.isArray(result.downloads)) throw new Error('下载配置暂不可用');
+        return result;
+      })
+      .then(result => { if (!controller.signal.aborted) setState(result); })
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ downloads: [], error: '暂时无法读取下载地址，请刷新页面重试。' });
+      });
     return () => controller.abort();
   }, [platform, client]);
   return <aside className="tutorial-downloads" aria-label="软件下载" aria-live="polite">
