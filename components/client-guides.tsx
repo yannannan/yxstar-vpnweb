@@ -40,7 +40,7 @@ export function ClientGuides({ platform, client }: { platform: TutorialPlatform;
   return <article className="tutorial-paper" id="clients" aria-labelledby="tutorial-title">
     <div className="tutorial-client-top"><div><div className="tutorial-client-heading"><TutorialClientMark client={client} /><div><span className="tutorial-status">{guide.status}</span><h2 id="tutorial-title">{guide.title}</h2></div></div><p className="tutorial-intro">{guide.intro}</p></div><TutorialDownloads key={platform.id + client} platform={platform.id} client={client}/></div>
     {guide.note && <div className="tutorial-compatibility"><strong>连接前请确认</strong><p>{guide.note}</p><Link href={tutorialHref(platform.id, alternative)}>查看{tutorialClients[alternative].name}教程 →</Link></div>}
-    <section className="tutorial-preparation" aria-labelledby="tutorial-preparation-title"><h3 id="tutorial-preparation-title">开始前准备</h3><ul>{guide.prerequisites.map(item => <li key={item}>{item}</li>)}</ul><TutorialFigure figure={gallery?.preparation} /></section>
+    {!(platform.id === "windows" && client === "clash") && <section className="tutorial-preparation" aria-labelledby="tutorial-preparation-title"><h3 id="tutorial-preparation-title">开始前准备</h3><ul>{guide.prerequisites.map(item => <li key={item}>{item}</li>)}</ul><TutorialFigure figure={gallery?.preparation} /></section>}
     <ol className="tutorial-instructions">
       {guide.steps.map((step, index) => (
         <li key={step.title}>
