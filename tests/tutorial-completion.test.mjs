@@ -10,10 +10,11 @@ import { guideFor } from '../lib/tutorial-guides.ts';
 import { tutorialPlatforms } from '../lib/tutorials.ts';
 
 const require = createRequire(import.meta.url), source = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const figures = JSON.parse(source('lib/tutorial-figures.json'));
 const elements = node => React.isValidElement(node) ? [node, ...React.Children.toArray(node.props.children).flatMap(elements)] : [];
 function component() {
   const exports = {}, code = ts.transpileModule(source('components/client-guides.tsx'), { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
-  vm.runInNewContext(code, { exports, require: name => ({ 'next/link': { default: 'a' }, './tutorial-downloads': { TutorialDownloads: () => null }, '@/lib/tutorial-guides': { guideFor }, '@/lib/tutorials': requireTutorials })[name] || require(name) });
+  vm.runInNewContext(code, { exports, require: name => ({ 'next/link': { default: 'a' }, 'next/image': { default: 'img' }, './tutorial-downloads': { TutorialDownloads: () => null }, '@/lib/tutorial-guides': { guideFor }, '@/lib/tutorial-figures.json': { default: figures }, '@/lib/tutorials': requireTutorials })[name] || require(name) });
   return exports.ClientGuides;
 }
 const requireTutorials = await import('../lib/tutorials.ts');
@@ -35,6 +36,32 @@ test('全部21个系统客户端教程均有可渲染的准备、步骤、官方
     assert.ok(guide.steps.every(step => step.title && step.text.length > 25));
   }
   assert.equal(total, 21);
+});
+
+test('每个系统首页和每篇教程的准备、操作及排查区均有本地配图', () => {
+  const ClientGuides = component();
+  const seen = new Set();
+  function check(tree, expected) {
+    assert.ok(expected.every(Boolean));
+    assert.deepEqual(elements(tree).filter(node => node.props.figure).map(node => node.props.figure.src), expected.map(figure => figure.src));
+    for (const figure of expected) {
+      assert.ok(figure.alt.length > 10);
+      assert.match(figure.src, /^\/images\/tutorials\//);
+      const bytes = readFileSync(new URL('../public' + figure.src, import.meta.url));
+      assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+      seen.add(figure.src);
+    }
+  }
+  for (const platform of tutorialPlatforms) {
+    check(ClientGuides({ platform }), [figures.pages[platform.id].overview]);
+    for (const client of platform.clients) {
+      const gallery = figures.pages[platform.id + '/' + client];
+      check(ClientGuides({ platform, client }), [
+        gallery.preparation, ...guideFor(platform, client).steps.map(step => gallery.steps[step.title]), gallery.troubleshooting,
+      ]);
+    }
+  }
+  assert.equal(seen.size, 156);
 });
 
 test('兼容客户端说明链接轮换、多设备复用与真实错误；协议教程不得声称能导入本站订阅', () => {

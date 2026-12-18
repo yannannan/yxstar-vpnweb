@@ -1,5 +1,11 @@
 # 使用教程补全与下载地址核对
 
+## 图文教程配图维护
+
+每个系统首页有客户端选择图。21 篇子教程的准备事项、每个操作步骤和排错区都有本站自绘示意图，点击可放大。图示标出常见菜单、填写项和操作结果，客户端按钮名称及位置可随版本变化。
+
+调整图示内容时，更新 `scripts/tutorial-figure-data.mjs`，在已有 Playwright 和 Chromium 的环境运行 `node --experimental-strip-types scripts/render-tutorial-figures.mjs`。可用 `TUTORIAL_PLAYWRIGHT_MODULE` 指定 Playwright 模块路径，用 `TUTORIAL_CHROME_BIN` 指定浏览器可执行文件。脚本输出 WebP 及其页面映射，页面构建时直接使用已提交的图像。
+
 ## 2026-12-18 参考流程复核
 
 下面 21 项按 Devpn 对应教程参考安装、添加配置、启动、测速与排错，再按照畅游 VPN 的账号、订阅格式和节点分组重写。当前教程布局及后台下载入口可继续使用，本轮内容更新无需数据库迁移。
