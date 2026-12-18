@@ -70,12 +70,8 @@ const windowsClashFigureAssignments = {
   troubleshooting: 'proxy',
   steps: {
     '核对 Windows 架构并安装': 'smartscreen',
-    '复制个人中心的订阅地址': 'subscription',
     '确认系统代理与 TUN 的用法': 'settings',
-    '添加订阅并选中配置': 'subscription',
     '在代理分组选择节点': 'proxy',
-    '开启系统代理并验证连接': 'settings',
-    '刷新订阅与还原网络': 'subscription',
   },
 };
 function actualScreenshot(name) {

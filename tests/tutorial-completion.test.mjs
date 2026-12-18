@@ -19,7 +19,7 @@ function component() {
 }
 const requireTutorials = await import('../lib/tutorials.ts');
 
-test('全部21个系统客户端教程均有可渲染的准备、步骤、官方地址与故障说明', () => {
+test('全部21个系统客户端教程均有可渲染的步骤、官方地址与故障说明', () => {
   const ClientGuides = component(); let total = 0;
   for (const platform of tutorialPlatforms) for (const client of platform.clients) {
     const guide = guideFor(platform, client), tree = ClientGuides({ platform, client }), nodes = elements(tree);
@@ -27,7 +27,10 @@ test('全部21个系统客户端教程均有可渲染的准备、步骤、官方
     assert.ok(guide.prerequisites.length >= 2, platform.id + '/' + client);
     assert.ok(guide.steps.length >= 3); assert.ok(guide.faqs.length >= 1); assert.ok(guide.sources.length >= 1);
     assert.equal(nodes.filter(n => n.type === 'summary').length, guide.faqs.length);
-    assert.ok(nodes.some(n => n.props.id === 'tutorial-preparation-title'));
+    assert.equal(nodes.some(n => n.props.id === 'tutorial-preparation-title'), !(platform.id === 'windows' && client === 'clash'));
+    if (platform.id === 'windows' && client === 'clash') {
+      assert.deepEqual(guide.steps.map(step => step.title), ['核对 Windows 架构并安装', '确认系统代理与 TUN 的用法', '在代理分组选择节点']);
+    }
     assert.equal(nodes.filter(n => n.type === 'pre').length, guide.steps.filter(step => step.code).length);
     for (const step of guide.steps) if (step.link) {
       assert.ok(nodes.some(n => n.props.href === step.link.href && n.props.className === 'tutorial-step-link'));
@@ -38,7 +41,7 @@ test('全部21个系统客户端教程均有可渲染的准备、步骤、官方
   assert.equal(total, 21);
 });
 
-test('每个系统首页和每篇教程的准备、操作及排查区均有本地配图', () => {
+test('每个系统首页和教程中显示的准备、操作及排查区均有本地配图', () => {
   const ClientGuides = component();
   const seen = new Set();
   function check(tree, expected) {
@@ -57,11 +60,12 @@ test('每个系统首页和每篇教程的准备、操作及排查区均有本�
     for (const client of platform.clients) {
       const gallery = figures.pages[platform.id + '/' + client];
       check(ClientGuides({ platform, client }), [
-        gallery.preparation, ...guideFor(platform, client).steps.map(step => gallery.steps[step.title]), gallery.troubleshooting,
+        ...(platform.id === 'windows' && client === 'clash' ? [] : [gallery.preparation]),
+        ...guideFor(platform, client).steps.map(step => gallery.steps[step.title]), gallery.troubleshooting,
       ]);
     }
   }
-  assert.equal(seen.size, 156);
+  assert.equal(seen.size, 150);
 });
 
 test('兼容客户端说明链接轮换、多设备复用与真实错误；协议教程不得声称能导入本站订阅', () => {
@@ -69,8 +73,10 @@ test('兼容客户端说明链接轮换、多设备复用与真实错误；协�
     const guide = guideFor(platform, client);
     if (['clash', 'hiddify', 'karing', 'metacubex'].includes(client)) {
       const text = guide.steps.map(step => step.text).join(' ');
-      assert.match(text, /重新生成会废止旧地址/);
-      assert.match(text, /多台设备使用同一个/);
+      if (!(platform.id === 'windows' && client === 'clash')) {
+        assert.match(text, /重新生成会废止旧地址/);
+        assert.match(text, /多台设备使用同一个/);
+      }
       assert.ok(guide.faqs.some(faq => /No provisioned node available/.test(faq.answer)));
     } else if (['anyconnect', 'pptp', 'sing-box'].includes(client)) assert.match(guide.note, /不能|没有|不提供/);
   }

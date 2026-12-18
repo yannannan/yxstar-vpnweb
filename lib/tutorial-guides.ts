@@ -133,7 +133,9 @@ function clashGuide(os: ClashPlatform): TutorialGuide {
     intro: '按本机系统安装 Clash 客户端，导入畅游 VPN 订阅后连接套餐内的通道。',
     status: '支持本站 Clash 订阅',
     prerequisites: requirements,
-    steps: [clashInstallation[os], subscription, ...steps],
+    steps: os === 'windows'
+      ? [clashInstallation[os], ...steps.filter((_, index) => index === 0 || index === 2)]
+      : [clashInstallation[os], subscription, ...steps],
     faqs: [clashPlatformFaqs[os], ...commonFaqs],
     sources: android
       ? [{ label: 'Clash Meta for Android 官方安装渠道', href: 'https://github.com/MetaCubeX/ClashMetaForAndroid' }]
