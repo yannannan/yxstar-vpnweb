@@ -23,10 +23,22 @@ export function ClientGuides({ platform, client }: { platform: TutorialPlatform;
     <div className="tutorial-client-top"><div><div className="tutorial-client-heading"><TutorialClientMark client={client} /><div><span className="tutorial-status">{guide.status}</span><h2 id="tutorial-title">{guide.title}</h2></div></div><p className="tutorial-intro">{guide.intro}</p></div><TutorialDownloads key={platform.id + client} platform={platform.id} client={client}/></div>
     {guide.note && <div className="tutorial-compatibility"><strong>连接前请确认</strong><p>{guide.note}</p><Link href={tutorialHref(platform.id, alternative)}>查看{tutorialClients[alternative].name}教程 →</Link></div>}
     <section className="tutorial-preparation" aria-labelledby="tutorial-preparation-title"><h3 id="tutorial-preparation-title">开始前准备</h3><ul>{guide.prerequisites.map(item => <li key={item}>{item}</li>)}</ul></section>
-    <ol className="tutorial-instructions">{guide.steps.map((step, index) => <li key={step.title}><span className="tutorial-step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><div><h3>{step.title}</h3><p>{step.text}</p>{step.code && <pre className="tutorial-code"><code>{step.code}</code></pre>}</div></li>)}</ol>
+    <ol className="tutorial-instructions">
+      {guide.steps.map((step, index) => (
+        <li key={step.title}>
+          <span className="tutorial-step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <div>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+            {step.code && <pre className="tutorial-code"><code>{step.code}</code></pre>}
+            {step.link && <Link href={step.link.href} className="tutorial-step-link">{step.link.label} <span aria-hidden="true">→</span></Link>}
+          </div>
+        </li>
+      ))}
+    </ol>
     <section className="tutorial-faq" aria-labelledby="tutorial-faq-title"><h3 id="tutorial-faq-title">常见问题</h3>{guide.faqs.map(faq => <details key={faq.question}><summary>{faq.question}</summary><p>{faq.answer}</p></details>)}</section>
     <div className="tutorial-actions"><Link className="btn btn-primary" href={client === "apple-id" ? tutorialHref("ios", "karing") : "/dashboard"}>{client === "apple-id" ? "查看 Karing 教程" : "前往个人中心"}<span aria-hidden="true">→</span></Link><Link className="btn btn-outline" href={tutorialHref(platform.id)}>返回{platform.name}教程</Link></div>
     {guide.sources.length > 0 && <div className="tutorial-sources"><strong>官方文档与安装渠道</strong>{guide.sources.map(source => <a href={source.href} target="_blank" rel="noopener noreferrer" key={source.href}>{source.label} ↗</a>)}</div>}
-    <p className="tutorial-version-note">教程核对：2026-12-16。客户端界面可能随版本调整，按钮名称与安装要求以官方文档及实际界面为准。下载地址由本站后台维护。</p>
+    <p className="tutorial-version-note">教程核对：2026-12-18。客户端界面可能随版本调整，按钮名称与安装要求以官方文档及实际界面为准。下载地址由本站后台维护。</p>
   </article>;
 }

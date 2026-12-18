@@ -1,5 +1,21 @@
 # 使用教程补全与下载地址核对
 
+## 2026-12-18 参考流程复核
+
+下面 21 项按 Devpn 对应教程参考安装、添加配置、启动、测速与排错，再按照畅游 VPN 的账号、订阅格式和节点分组重写。当前教程布局及后台下载入口可继续使用，本轮内容更新无需数据库迁移。
+
+| 系统 | 对应参考页 |
+| --- | --- |
+| Windows | [Clash](https://devpn.github.io/docs/start/win/clash/)、[Hiddify](https://devpn.github.io/docs/start/win/hiddify/)、[AnyConnect](https://devpn.github.io/docs/start/win/ocnt/)、[PPTP](https://devpn.github.io/docs/start/win/pptp/) |
+| macOS | [Clash](https://devpn.github.io/docs/start/mac/clash/)、[Hiddify](https://devpn.github.io/docs/start/mac/hiddify/)、[AnyConnect](https://devpn.github.io/docs/start/mac/ocnt/)、[PPTP](https://devpn.github.io/docs/start/mac/pptp/) |
+| iOS / iPadOS | [Karing](https://devpn.github.io/docs/start/ios/karing/)、[SingBox](https://devpn.github.io/docs/start/ios/singbox/)、[AnyConnect](https://devpn.github.io/docs/start/ios/ocnt/)、[PPTP](https://devpn.github.io/docs/start/ios/pptp/)、[Apple ID](https://devpn.github.io/docs/start/ios/appleid/) |
+| Android | [Clash](https://devpn.github.io/docs/start/android/clash/)、[Hiddify](https://devpn.github.io/docs/start/android/hiddify/)、[AnyConnect](https://devpn.github.io/docs/start/android/ocnt/)、[PPTP](https://devpn.github.io/docs/start/android/pptp/) |
+| Ubuntu | [Clash](https://devpn.github.io/docs/start/ubuntu/clash/)、[Hiddify](https://devpn.github.io/docs/start/ubuntu/hiddify/)、[PPTP](https://devpn.github.io/docs/start/ubuntu/pptp/)、[MetaCubeX](https://devpn.github.io/docs/start/ubuntu/metacubex/) |
+
+安装要求、账户地区和可选设置另外参考 [Clash Verge Rev 安装文档](https://www.clashverge.dev/install.html)、[Karing 快速入门](https://karing.app/en/quickstart)、[Apple 创建账户](https://support.apple.com/108647)及 [Apple 地区变更说明](https://support.apple.com/118283)。
+
+## 2026-12-16 下载地址核对记录
+
 核对日期：2026-12-16。当前数据库已有008涉及的表及009导入的16条下载记录；本次只读核对，没有执行业务库写入。
 
 21个子教程均补充开始前准备、系统对应步骤、官方资源地址及常见问题。兼容客户端说明了安装、导入、选择通道、授权、更新、断开和多设备复用；协议或账户类菜单说明其实际适用条件，不宣称本站已经提供对应网关或配置。

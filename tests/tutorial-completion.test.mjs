@@ -28,6 +28,9 @@ test('全部21个系统客户端教程均有可渲染的准备、步骤、官方
     assert.equal(nodes.filter(n => n.type === 'summary').length, guide.faqs.length);
     assert.ok(nodes.some(n => n.props.id === 'tutorial-preparation-title'));
     assert.equal(nodes.filter(n => n.type === 'pre').length, guide.steps.filter(step => step.code).length);
+    for (const step of guide.steps) if (step.link) {
+      assert.ok(nodes.some(n => n.props.href === step.link.href && n.props.className === 'tutorial-step-link'));
+    }
     for (const link of guide.sources) { assert.equal(new URL(link.href).protocol, 'https:'); assert.ok(!link.href.includes('xxxxx')); }
     assert.ok(guide.steps.every(step => step.title && step.text.length > 25));
   }
