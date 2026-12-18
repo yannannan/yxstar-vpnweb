@@ -2,9 +2,9 @@
 
 ## 图文教程配图维护
 
-每个系统首页有客户端选择图。21 篇子教程的准备事项、每个操作步骤和排错区都有本站自绘示意图，点击可放大。图示标出常见菜单、填写项和操作结果，客户端按钮名称及位置可随版本变化。
+每个系统首页有客户端选择图。教程页的准备事项、每个操作步骤和排错区均有配图，点击可放大。Windows Clash 教程使用用户提供的 SmartScreen、Clash Verge 设置、订阅导入、代理分组实际截图；其余页面使用本站绘制的界面示意图。界面会随客户端版本调整。
 
-调整图示内容时，更新 `scripts/tutorial-figure-data.mjs`，在已有 Playwright 和 Chromium 的环境运行 `node --experimental-strip-types scripts/render-tutorial-figures.mjs`。可用 `TUTORIAL_PLAYWRIGHT_MODULE` 指定 Playwright 模块路径，用 `TUTORIAL_CHROME_BIN` 指定浏览器可执行文件。脚本输出 WebP 及其页面映射，页面构建时直接使用已提交的图像。
+调整示意图时，更新 `scripts/tutorial-figure-data.mjs`，在已有 Playwright 和 Chromium 的环境运行 `node --experimental-strip-types scripts/render-tutorial-figures.mjs`。Windows Clash 的实际截图映射保存在同一生成脚本内，脚本不会用自绘图覆盖。可用 `TUTORIAL_PLAYWRIGHT_MODULE` 指定 Playwright 模块路径，用 `TUTORIAL_CHROME_BIN` 指定浏览器可执行文件。页面构建时直接使用已提交的图像。
 
 ## 2026-12-18 参考流程复核
 

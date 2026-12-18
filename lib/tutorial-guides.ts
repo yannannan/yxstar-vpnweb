@@ -50,7 +50,7 @@ type ClashPlatform = Extract<TutorialPlatformId, 'windows' | 'macos' | 'ubuntu' 
 const clashInstallation: Record<ClashPlatform, GuideStep> = {
   windows: {
     title: '核对 Windows 架构并安装',
-    text: '打开「设置 → 系统 → 系统信息」，查看系统类型。x64 设备下载 x64 版，ARM 设备选 ARM64。用本页下载按钮取得 Clash Verge Rev 安装包，运行官方安装向导，从开始菜单打开 Clash Verge。安装器来源或签名有疑问时，先到官方发布页核对。',
+    text: '打开「设置 → 系统 → 系统信息」查看系统类型：x64 设备选 x64 版，ARM 设备选 ARM64。用本页配置的 Clash Verge Rev 下载按钮取得安装包并运行安装向导。若 SmartScreen 拦截，先确认安装包来自官方发布地址并核对版本，再点「更多信息」查看发布者；只有来源和文件都确认无误时才选「仍要运行」，否则选「不运行」。',
   },
   macos: {
     title: '按 Mac 芯片下载并安装',

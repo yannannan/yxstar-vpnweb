@@ -1,6 +1,6 @@
 # 本地展示资源来源
 
-- `images/tutorials/`：畅游 VPN 自绘的操作示意图，标注对应教程的菜单、按钮、填写项和状态。参考页面记录在 `docs/TUTORIAL_AUDIT_20261216.md`，示意图不包含真实账号、订阅地址或网关资料。
+- `images/tutorials/`：教程配图。Windows Clash 页面中的 SmartScreen、系统代理、订阅导入和代理分组图片，是本项目收到的用户参考截图裁切后用于对应步骤；其余教程图为畅游 VPN 自绘的界面示意图，不含真实账号、订阅地址或网关资料。参考页面记录在 `docs/TUTORIAL_AUDIT_20261216.md`。
 - `images/clash-verge.png`：Clash Verge Rev 项目客户端图标，未修改。
   来源：https://github.com/clash-verge-rev/clash-verge-rev/blob/dev/src-tauri/icons/icon.png
   上游许可证：GPL-3.0，副本见 `images/clash-verge-LICENSE`。此图标用于介绍兼容客户端，项目品牌为畅游VPN。

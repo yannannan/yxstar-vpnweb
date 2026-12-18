@@ -11,41 +11,68 @@
     "windows/clash": {
       "steps": {
         "核对 Windows 架构并安装": {
-          "src": "/images/tutorials/windows/clash/step-01.webp",
-          "alt": "Windows · Clash：Windows 设置 → 系统 → 系统信息。系统类型：x64 处理器 → x64 安装包。ARM 处理器：选择 ARM64 安装包。选对应架构下载。"
+          "src": "/images/tutorials/windows/clash/real/smartscreen.webp",
+          "width": 534,
+          "height": 500,
+          "kind": "screenshot",
+          "alt": "Windows Microsoft Defender SmartScreen 实际提示截图：已框出更多信息选项。仅在确认安装包来源后继续运行。"
         },
         "复制个人中心的订阅地址": {
-          "src": "/images/tutorials/windows/clash/step-02.webp",
-          "alt": "Windows · Clash：畅游 VPN → 个人中心 → 我的专属订阅链接。当前套餐：先确认套餐已生效。订阅地址：生成后复制完整链接。复制链接。"
+          "src": "/images/tutorials/windows/clash/real/subscription-import.webp",
+          "width": 800,
+          "height": 637,
+          "kind": "screenshot",
+          "alt": "Clash Verge Rev Windows 实际订阅界面截图：订阅页顶部显示订阅地址输入框与导入按钮，左侧订阅菜单已选中。"
         },
         "确认系统代理与 TUN 的用法": {
-          "src": "/images/tutorials/windows/clash/step-03.webp",
-          "alt": "Windows · Clash：Clash Verge → 设置 → 代理模式。系统代理：先用浏览器测试。TUN：仅在应用需要时配置。导入订阅前可保持关闭。"
+          "src": "/images/tutorials/windows/clash/real/settings-system-proxy.webp",
+          "width": 800,
+          "height": 636,
+          "kind": "screenshot",
+          "alt": "Clash Verge Rev Windows 实际设置界面截图：左侧设置菜单已选中；系统设置区域标出系统代理开关，TUN 模式当前关闭。"
         },
         "添加订阅并选中配置": {
-          "src": "/images/tutorials/windows/clash/step-04.webp",
-          "alt": "Windows · Clash：Clash Verge → 订阅 → 导入。订阅 URL：粘贴个人中心复制的完整地址。配置卡片：显示更新成功后点选。导入。"
+          "src": "/images/tutorials/windows/clash/real/subscription-import.webp",
+          "width": 800,
+          "height": 637,
+          "kind": "screenshot",
+          "alt": "Clash Verge Rev Windows 实际订阅界面截图：订阅页顶部显示订阅地址输入框与导入按钮，左侧订阅菜单已选中。"
         },
         "在代理分组选择节点": {
-          "src": "/images/tutorials/windows/clash/step-05.webp",
-          "alt": "Windows · Clash：Clash Verge → 代理 → AutoSelect。延迟测试：等待列表显示测速结果。当前通道：点选测试可用的节点。切换节点。"
+          "src": "/images/tutorials/windows/clash/real/proxy-groups-latency.webp",
+          "width": 800,
+          "height": 636,
+          "kind": "screenshot",
+          "alt": "Clash Verge Rev Windows 实际代理分组界面截图：左侧代理菜单已选中，页面标出延迟测试按钮；节点名称已模糊处理。"
         },
         "开启系统代理并验证连接": {
-          "src": "/images/tutorials/windows/clash/step-06.webp",
-          "alt": "Windows · Clash：Clash Verge → 设置 → 系统代理。系统代理：开。验证：回到浏览器检查访问。先测通浏览器。"
+          "src": "/images/tutorials/windows/clash/real/settings-system-proxy.webp",
+          "width": 800,
+          "height": 636,
+          "kind": "screenshot",
+          "alt": "Clash Verge Rev Windows 实际设置界面截图：左侧设置菜单已选中；系统设置区域标出系统代理开关，TUN 模式当前关闭。"
         },
         "刷新订阅与还原网络": {
-          "src": "/images/tutorials/windows/clash/step-07.webp",
-          "alt": "Windows · Clash：Clash Verge → 订阅卡片 → 更新。日常更新：更新当前订阅卡片。结束使用：关闭系统代理和已开启的 TUN。关闭代理后退出。"
+          "src": "/images/tutorials/windows/clash/real/subscription-import.webp",
+          "width": 800,
+          "height": 637,
+          "kind": "screenshot",
+          "alt": "Clash Verge Rev Windows 实际订阅界面截图：订阅页顶部显示订阅地址输入框与导入按钮，左侧订阅菜单已选中。"
         }
       },
       "preparation": {
-        "src": "/images/tutorials/windows/clash/preparation.webp",
-        "alt": "Windows · Clash：准备 → 安装客户端 → 本站账号。套餐：已生效且有可用流量。设备：选择适合设备架构的客户端。到个人中心获取订阅。"
+        "src": "/images/tutorials/windows/clash/real/settings-system-proxy.webp",
+        "width": 800,
+        "height": 636,
+        "kind": "screenshot",
+        "alt": "Clash Verge Rev Windows 实际设置界面截图：左侧设置菜单已选中；系统设置区域标出系统代理开关，TUN 模式当前关闭。"
       },
       "troubleshooting": {
-        "src": "/images/tutorials/windows/clash/troubleshooting.webp",
-        "alt": "Windows · Clash：连接故障 → 当前配置 → 通道列表。导入失败：检查订阅 URL、套餐与剩余流量。连不上：换可用通道，复查系统授权或代理设置。先查当前配置。"
+        "src": "/images/tutorials/windows/clash/real/proxy-groups-latency.webp",
+        "width": 800,
+        "height": 636,
+        "kind": "screenshot",
+        "alt": "Clash Verge Rev Windows 实际代理分组界面截图：左侧代理菜单已选中，页面标出延迟测试按钮；节点名称已模糊处理。"
       }
     },
     "windows/hiddify": {

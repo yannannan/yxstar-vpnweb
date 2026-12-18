@@ -5,17 +5,17 @@ import { guideFor } from '@/lib/tutorial-guides';
 import figures from '@/lib/tutorial-figures.json';
 import { tutorialClients, tutorialHref, type TutorialClientId, type TutorialPlatform } from "@/lib/tutorials";
 
-type Figure = { src: string; alt: string };
+type Figure = { src: string; alt: string; kind?: string; width?: number; height?: number };
 type TutorialFigures = { overview?: Figure; preparation?: Figure; troubleshooting?: Figure; steps?: Record<string, Figure> };
 const pageFigures: Record<string, TutorialFigures> = figures.pages;
 
 function TutorialFigure({ figure }: { figure?: Figure }) {
   if (!figure) return null;
-  return <figure className="tutorial-illustration">
+  return <figure className={"tutorial-illustration" + (figure.kind === "screenshot" ? " tutorial-screenshot" : "")} style={figure.width ? { maxWidth: Math.min(780, figure.width) } : undefined}>
     <a href={figure.src} target="_blank" rel="noopener noreferrer">
-      <Image src={figure.src} alt={figure.alt} width={figures.width} height={figures.height} unoptimized loading="lazy" />
+      <Image src={figure.src} alt={figure.alt} width={figure.width ?? figures.width} height={figure.height ?? figures.height} unoptimized loading="lazy" />
     </a>
-    <figcaption>操作示意 · 点击图片放大</figcaption>
+    <figcaption>{figure.kind === "screenshot" ? "实际界面截图 · 点击图片放大" : "操作示意 · 点击图片放大"}</figcaption>
   </figure>;
 }
 

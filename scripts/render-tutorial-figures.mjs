@@ -47,6 +47,41 @@ function enqueue(entry, key, id, label, drawing) {
   jobs.push({ src, label, drawing });
 }
 
+const realWindowsClashScreens = {
+  smartscreen: {
+    src: '/images/tutorials/windows/clash/real/smartscreen.webp', width: 534, height: 500,
+    alt: 'Windows Microsoft Defender SmartScreen 实际提示截图：已框出更多信息选项。仅在确认安装包来源后继续运行。',
+  },
+  settings: {
+    src: '/images/tutorials/windows/clash/real/settings-system-proxy.webp', width: 800, height: 636,
+    alt: 'Clash Verge Rev Windows 实际设置界面截图：左侧设置菜单已选中；系统设置区域标出系统代理开关，TUN 模式当前关闭。',
+  },
+  subscription: {
+    src: '/images/tutorials/windows/clash/real/subscription-import.webp', width: 800, height: 637,
+    alt: 'Clash Verge Rev Windows 实际订阅界面截图：订阅页顶部显示订阅地址输入框与导入按钮，左侧订阅菜单已选中。',
+  },
+  proxy: {
+    src: '/images/tutorials/windows/clash/real/proxy-groups-latency.webp', width: 800, height: 636,
+    alt: 'Clash Verge Rev Windows 实际代理分组界面截图：左侧代理菜单已选中，页面标出延迟测试按钮；节点名称已模糊处理。',
+  },
+};
+const windowsClashFigureAssignments = {
+  preparation: 'settings',
+  troubleshooting: 'proxy',
+  steps: {
+    '核对 Windows 架构并安装': 'smartscreen',
+    '复制个人中心的订阅地址': 'subscription',
+    '确认系统代理与 TUN 的用法': 'settings',
+    '添加订阅并选中配置': 'subscription',
+    '在代理分组选择节点': 'proxy',
+    '开启系统代理并验证连接': 'settings',
+    '刷新订阅与还原网络': 'subscription',
+  },
+};
+function actualScreenshot(name) {
+  return { ...realWindowsClashScreens[name], kind: 'screenshot' };
+}
+
 for (const platform of tutorialPlatforms) {
   const overview = pages[platform.id] = {};
   enqueue(overview, 'overview', platform.id + '/overview', platform.name + ' 使用教程', forOverview(platform));
@@ -54,6 +89,16 @@ for (const platform of tutorialPlatforms) {
     const guide = guideFor(platform, client);
     const prefix = platform.id + '/' + client;
     const entry = pages[prefix] = { steps: {} };
+    if (platform.id === 'windows' && client === 'clash') {
+      entry.preparation = actualScreenshot(windowsClashFigureAssignments.preparation);
+      entry.troubleshooting = actualScreenshot(windowsClashFigureAssignments.troubleshooting);
+      guide.steps.forEach(step => {
+        const screenshot = windowsClashFigureAssignments.steps[step.title];
+        if (!screenshot) throw new Error('缺少 Windows Clash 实际截图映射：' + step.title);
+        entry.steps[step.title] = actualScreenshot(screenshot);
+      });
+      continue;
+    }
     const label = platform.name + ' · ' + tutorialClients[client].name;
     enqueue(entry, 'preparation', prefix + '/preparation', label, forPreparation(platform, client));
     guide.steps.forEach((step, index) => enqueue(
